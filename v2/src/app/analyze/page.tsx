@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ClipboardCheck, FileText, LayoutTemplate, Scale } from "lucide-react";
+import { ArrowRight, ClipboardCheck, FileText, LayoutTemplate, Microscope, Scale } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { BriefForm } from "@/components/analyze/BriefForm";
 import { DecisionList } from "@/components/analyze/DecisionList";
 import { DecisionInspector } from "@/components/analyze/DecisionInspector";
@@ -177,9 +178,12 @@ export default function AnalyzePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-10">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">UX Analyze</h1>
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        icon={Microscope}
+        title="UX Analyze"
+        description="From a problem to decisions, layouts and scores."
+        actions={
+        <>
           {sessions.length > 0 && (
             <select
               aria-label="Previous analyses"
@@ -213,8 +217,9 @@ export default function AnalyzePage() {
               </button>
             </>
           )}
-        </div>
-      </header>
+        </>
+        }
+      />
 
       {session && (
         <ModeBanner

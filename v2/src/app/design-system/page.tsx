@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Layers } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Disclosure } from "@/components/ui/Disclosure";
 import Link from "next/link";
 import { credentials, postJson } from "@/lib/client/api";
 import { GAP_BEHAVIOR_LABELS, PROVIDER_LABELS, card, humanize, inputClass, primaryButton, secondaryButton, sectionTitle } from "@/lib/client/format";
@@ -103,13 +106,7 @@ export default function DesignSystemPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Design System Review</h1>
-        <p className="max-w-3xl text-sm text-zinc-500 dark:text-zinc-400">
-          Import your design system, see how it was normalized, review what each component can do, and check it against an
-          analysis. The active system is what UX Analyze, layouts and evaluations build with.
-        </p>
-      </header>
+      <PageHeader icon={Layers} title="Design System" description="Import yours and see what it can build. The active one is used by new analyses." />
 
       {error && (
         <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
@@ -177,10 +174,6 @@ export default function DesignSystemPage() {
               );
             })}
           </ul>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Changing the active system changes the components and gaps of your next analysis run. Each result records the
-            system and version it used.
-          </p>
         </section>
 
         <section className={`${card} flex flex-col gap-3`} aria-labelledby="import-title">
@@ -230,8 +223,7 @@ export default function DesignSystemPage() {
             </button>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Names, states and variants are normalized to the canonical vocabulary, tokens are tiered, and capabilities are
-            inferred from names and props. Format: see the README&apos;s &ldquo;Phase 1 import format&rdquo;.
+            Names, states and variants are normalized automatically. Format: README, &ldquo;Phase 1 import format&rdquo;.
           </p>
         </section>
       </div>
@@ -310,19 +302,36 @@ function Review({
 
   return (
     <div className="flex flex-col gap-4">
-      <section className={`${card} flex flex-wrap items-baseline justify-between gap-3`}>
-        <div>
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-            {ds.name} <span className="text-sm font-normal text-zinc-500">{ds.version}</span>
-          </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            {ds.components.length} components · {covered} of {CAPABILITIES.length} capabilities covered directly · tokens: {tokenTiers.join(", ")}
-          </p>
-        </div>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Normalization: {statusCount("mapped")} mapped · {statusCount("ambiguous")} ambiguous · {statusCount("unknown")} unknown ·{" "}
-          {report.findings.length} findings
-        </p>
+      <section className={`${card} flex flex-col gap-4`}>
+        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+          {ds.name} <span className="text-sm font-normal text-zinc-500">{ds.version}</span>
+        </h2>
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: "Components", value: String(ds.components.length) },
+            { label: "Capabilities covered", value: `${covered}/${CAPABILITIES.length}`, bar: covered / CAPABILITIES.length },
+            {
+              label: "Mapped names",
+              value: `${statusCount("mapped")}`,
+              note: statusCount("ambiguous") + statusCount("unknown") > 0 ? `${statusCount("ambiguous") + statusCount("unknown")} unclear` : undefined,
+            },
+            { label: "Findings", value: String(report.findings.length) },
+          ].map((stat) => (
+            <div key={stat.label} className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-950">
+              <dt className="text-xs text-zinc-500 dark:text-zinc-400">{stat.label}</dt>
+              <dd className="mt-0.5 text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
+                {stat.value}
+                {stat.note && <span className="ml-1.5 text-xs font-normal text-amber-700 dark:text-amber-300">{stat.note}</span>}
+              </dd>
+              {stat.bar !== undefined && (
+                <span className="mt-2 block h-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
+                  <span className="block h-full rounded-full bg-violet-500" style={{ width: `${Math.round(stat.bar * 100)}%` }} />
+                </span>
+              )}
+            </div>
+          ))}
+        </dl>
+        {tokenTiers.length > 0 && <p className="text-xs text-zinc-500 dark:text-zinc-400">Token tiers: {tokenTiers.join(", ")}</p>}
       </section>
 
       {pending.length > 0 && !readOnly && (
@@ -332,10 +341,7 @@ function Review({
               <h3 id="pending-title" className={sectionTitle}>
                 Mappings to review ({pending.length})
               </h3>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                Inferred from names and props with less than 85% confidence. Confirm or reject them yourself, or ask the decision
-                model about all of them in one request. Your decision always wins.
-              </p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">Low-confidence guesses. Answer them, or ask the decision model. Your answer wins.</p>
             </div>
             <div className="flex gap-2">
               <button type="button" className={secondaryButton} disabled={busy !== null} onClick={askModel}>
@@ -389,15 +395,20 @@ function Review({
           <h3 id="matrix-title" className={sectionTitle}>
             Capability matrix
           </h3>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            What each capability is provided by, and how we know: <Badge source="declared" /> <Badge source="inferred" />{" "}
-            <Badge source="decision-model" /> <Badge source="designer" />. Capabilities nobody claims may still be composed from
-            parts (recipes) when an analysis needs them.
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+            Source: <Badge source="declared" /> <Badge source="inferred" /> <Badge source="decision-model" /> <Badge source="designer" />
+            <span>· struck out = not provided (may still be composed)</span>
           </p>
         </div>
         {CATEGORIES.map((cat) => (
           <div key={cat}>
-            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-400">{cat}</p>
+            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-400">
+              {cat}{" "}
+              <span className="normal-case tracking-normal">
+                · {CAPABILITIES.filter((c) => c.category === cat && (providers.get(c.id) ?? []).length > 0).length}/
+                {CAPABILITIES.filter((c) => c.category === cat).length}
+              </span>
+            </p>
             <ul className="grid gap-x-6 gap-y-1 text-sm md:grid-cols-2">
               {CAPABILITIES.filter((c) => c.category === cat).map((c) => {
                 const list = providers.get(c.id) ?? [];
@@ -435,16 +446,15 @@ function Review({
               ))}
             </ul>
           )}
-          <details className="text-sm">
-            <summary className="cursor-pointer text-zinc-700 dark:text-zinc-300">All {report.entries.length} mappings</summary>
-            <ul className="mt-2 flex max-h-80 flex-col gap-0.5 overflow-y-auto font-mono text-xs">
+          <Disclosure summary={`All ${report.entries.length} mappings`}>
+            <ul className="flex max-h-80 flex-col gap-0.5 overflow-y-auto font-mono text-xs">
               {report.entries.map((e, i) => (
                 <li key={i} className={e.status === "mapped" ? "text-zinc-600 dark:text-zinc-400" : "text-amber-700 dark:text-amber-300"}>
                   {e.kind} · {e.subject}: {e.from} → {e.to ?? "?"} ({e.status}){e.note ? ` — ${e.note}` : ""}
                 </li>
               ))}
             </ul>
-          </details>
+          </Disclosure>
         </section>
 
         <Coverage designSystem={ds} />

@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Lightbulb, MessageSquareQuote, MessageSquareText, Sparkles, ThumbsUp } from "lucide-react";
+import { Disclosure } from "@/components/ui/Disclosure";
+import { DemoTag, ModeBanner } from "@/components/ui/ModeBanner";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { credentials, postJson } from "@/lib/client/api";
+import { friendlyNotices } from "@/lib/client/notices";
 import { PROVIDER_LABELS, card, humanize, inputClass, pct, primaryButton, secondaryButton, sectionTitle } from "@/lib/client/format";
 import { sessionLabel, type AnalysisSession } from "@/lib/session/session";
 import { loadSessions } from "@/lib/session/storage";
@@ -66,14 +71,21 @@ export default function FeedbackPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Feedback Summary</h1>
-        <p className="max-w-3xl text-sm text-zinc-500 dark:text-zinc-400">
-          Paste interview notes, survey answers or support tickets. Comments are grouped into UX issues with real quotes, the
-          decision model judges each issue (does it block the task? is it frequent? is it about finding things?), and versioned
-          rules turn those judgments into prioritised changes.
-        </p>
-      </header>
+      <PageHeader
+        icon={MessageSquareText}
+        title="Feedback Summary"
+        description="Paste interview notes, survey answers or tickets. Get prioritised UX issues with quotes and fixes."
+      />
+
+      {run && (
+        <ModeBanner
+          areas={[
+            ...(run.source === "draft" ? ["Comments are grouped by keywords"] : []),
+            ...(run.decisionModel.provider === "mock" ? [run.source === "draft" ? "issues use keyword-based judgments" : "Issues use keyword-based judgments"] : []),
+          ]}
+          details={friendlyNotices(run.notices)}
+        />
+      )}
 
       {error && (
         <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
@@ -117,6 +129,7 @@ export default function FeedbackPage() {
             {busy ? "Summarizing…" : "Summarize"}
           </button>
           <button type="button" className={secondaryButton} onClick={() => setText(SAMPLE)}>
+            <Sparkles aria-hidden className="h-3.5 w-3.5" />
             Use sample notes
           </button>
         </div>
@@ -156,15 +169,21 @@ export default function FeedbackPage() {
               </button>
             </div>
           </div>
-          <div className="flex flex-col gap-1 text-sm text-zinc-500 dark:text-zinc-400">
-            <p>
-              Grouped by {run.source === "draft" ? "keywords (no LLM)" : run.model} · judged by{" "}
-              {PROVIDER_LABELS[run.decisionModel.provider] ?? run.decisionModel.provider} ({run.decisionModel.model}) · feedback rules{" "}
-              {run.versions.feedbackRules}
-            </p>
-            {run.notices.map((n) => (
-              <p key={n}>{n}</p>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {(["P0", "P1", "P2", "P3"] as const).map((p) => {
+              const n = run.issues.filter((i) => i.priority === p).length;
+              return n > 0 ? (
+                <span key={p} className="inline-flex items-center gap-1.5 text-sm text-zinc-700 dark:text-zinc-300">
+                  <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${PRIORITY_STYLES[p]}`}>{p}</span>
+                  {n}
+                </span>
+              ) : null;
+            })}
+            <span className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+              · grouped by {run.source === "draft" ? "keywords" : run.model} · judged by{" "}
+              {PROVIDER_LABELS[run.decisionModel.provider] ?? run.decisionModel.provider}
+              {run.decisionModel.provider === "mock" && <DemoTag />}
+            </span>
           </div>
 
           <ul className="flex flex-col gap-3">
@@ -178,17 +197,48 @@ export default function FeedbackPage() {
                       <p className="text-sm text-zinc-600 dark:text-zinc-400">{issue.summary}</p>
                     </div>
                   </div>
-                  <p className="text-xs text-zinc-500">
-                    {humanize(issue.kind)} · {SEVERITY_LABELS[Math.round(issue.severity)]} ({issue.severity.toFixed(1)}/3) · {issue.mentions} quote
-                    {issue.mentions === 1 ? "" : "s"}
+                  <p className="flex flex-wrap gap-1.5 text-xs">
+                    <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{humanize(issue.kind)}</span>
+                    <span
+                      className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                      title={`Severity ${issue.severity.toFixed(1)} of 3`}
+                    >
+                      {SEVERITY_LABELS[Math.round(issue.severity)]}
+                    </span>
                   </p>
                 </div>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">Why {issue.priority}: {issue.priorityReason}</p>
+                <div>
+                  <p className={`flex items-center gap-1.5 ${sectionTitle}`}>
+                    <Lightbulb aria-hidden className="h-3.5 w-3.5" />
+                    What to change
+                  </p>
+                  {issue.recommendations.length === 0 ? (
+                    <p className="mt-1 text-sm text-zinc-500">No rule applies. Look at the quotes directly.</p>
+                  ) : (
+                    <ul className="mt-1.5 flex flex-col gap-2">
+                      {issue.recommendations.map((r) => (
+                        <li key={r.ruleId} className="text-sm">
+                          <p className="text-zinc-900 dark:text-zinc-50">{r.text}</p>
+                          <p className="text-xs text-zinc-500">
+                            <span className="font-mono text-violet-700 dark:text-violet-300">{r.code}</span>
+                            {r.capabilities.length > 0 && ` · needs ${r.capabilities.map((c) => humanize(c).toLowerCase()).join(", ")}`}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
 
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <p className={sectionTitle}>Evidence</p>
-                    <ul className="mt-1 flex flex-col gap-1">
+                <div className="flex flex-wrap gap-x-6 gap-y-2">
+                  <Disclosure
+                    summary={
+                      <span className="inline-flex items-center gap-1.5">
+                        <MessageSquareQuote aria-hidden className="h-4 w-4 text-zinc-400" />
+                        {issue.evidence.length} {issue.evidence.length === 1 ? "quote" : "quotes"}
+                      </span>
+                    }
+                  >
+                    <ul className="flex flex-col gap-1">
                       {issue.evidence.map((q) => (
                         <li key={q}>
                           <blockquote className="border-l-2 border-zinc-200 pl-2 text-sm italic text-zinc-700 dark:border-zinc-700 dark:text-zinc-300">
@@ -197,31 +247,10 @@ export default function FeedbackPage() {
                         </li>
                       ))}
                     </ul>
-                  </div>
-                  <div>
-                    <p className={sectionTitle}>Recommended changes</p>
-                    {issue.recommendations.length === 0 ? (
-                      <p className="mt-1 text-sm text-zinc-500">No rule applies. Look at the evidence directly.</p>
-                    ) : (
-                      <ul className="mt-1 flex flex-col gap-2">
-                        {issue.recommendations.map((r) => (
-                          <li key={r.ruleId} className="text-sm">
-                            <p className="text-zinc-900 dark:text-zinc-50">{r.text}</p>
-                            <p className="text-xs text-zinc-500">
-                              <span className="font-mono text-violet-700 dark:text-violet-300">{r.code}</span>
-                              {r.capabilities.length > 0 && ` · needs ${r.capabilities.map((c) => humanize(c).toLowerCase()).join(", ")}`}
-                              {r.relatedRules.length > 0 && ` · see ${r.relatedRules.join(", ")}`}
-                            </p>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-
-                <details className="text-sm">
-                  <summary className="cursor-pointer text-zinc-700 dark:text-zinc-300">Judgments behind this</summary>
-                  <ul className="mt-2 flex flex-col gap-1">
+                  </Disclosure>
+                  <Disclosure summary={`Why ${issue.priority}`}>
+                    <p className="mb-2 text-sm text-zinc-600 dark:text-zinc-400">{issue.priorityReason}</p>
+                    <ul className="flex flex-col gap-1 text-sm">
                     {issue.judgments.map((j) => (
                       <li key={j.questionId} className="flex justify-between gap-3 text-zinc-600 dark:text-zinc-400">
                         <span>
@@ -230,8 +259,9 @@ export default function FeedbackPage() {
                         <span className="shrink-0 text-xs">{j.type === "noul" ? pct(Number(j.value)) : `level ${Number(j.value).toFixed(1)}`}</span>
                       </li>
                     ))}
-                  </ul>
-                </details>
+                    </ul>
+                  </Disclosure>
+                </div>
               </li>
             ))}
           </ul>
@@ -240,7 +270,10 @@ export default function FeedbackPage() {
             <div className="grid gap-4 md:grid-cols-2">
               {run.positives.length > 0 && (
                 <section className={card}>
-                  <p className={sectionTitle}>What&apos;s working</p>
+                  <p className={`flex items-center gap-1.5 ${sectionTitle}`}>
+                    <ThumbsUp aria-hidden className="h-3.5 w-3.5 text-emerald-500" />
+                    What&apos;s working
+                  </p>
                   {run.positives.map((p) => (
                     <div key={p.title} className="mt-2">
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">{p.title}</p>

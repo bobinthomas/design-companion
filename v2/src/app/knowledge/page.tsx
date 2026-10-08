@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { BookOpen } from "lucide-react";
 import { KnowledgeBrowser } from "@/components/knowledge/KnowledgeBrowser";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { knowledgeSections } from "@/lib/knowledge/browse";
 import { extraKnowledgeSections } from "@/lib/knowledge/extra-sections";
 
@@ -13,13 +15,7 @@ export default function KnowledgePage() {
   const sections = knowledgeSections(extraKnowledgeSections());
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Knowledge</h1>
-        <p className="max-w-3xl text-sm text-zinc-500 dark:text-zinc-400">
-          The versioned UX knowledge every decision, layout and evaluation is built from. Nothing here lives in a prompt: it&apos;s
-          JSON in <code>knowledge/</code>, validated at build time, and every result records the versions it used.
-        </p>
-      </header>
+      <PageHeader icon={BookOpen} title="Knowledge" description="The versioned rules, patterns and questions every result is built from." />
       <KnowledgeBrowser sections={sections} />
     </main>
   );

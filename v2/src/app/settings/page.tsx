@@ -10,7 +10,9 @@ import {
   type Provider,
 } from "@/lib/ai/providers";
 import { clearSettings, loadSettings, saveSettings } from "@/lib/ai/clientSettings";
+import { Lock, Settings, Sparkles } from "lucide-react";
 import { CloudflareSettings } from "@/components/CloudflareSettings";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function SettingsPage() {
   const [provider, setProvider] = useState<Provider>("anthropic");
@@ -48,26 +50,25 @@ export default function SettingsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-10">
-      <div>
-        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Settings</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Add your own LLM key to turn on live state extraction, generation and copy.
-        </p>
-      </div>
+      <PageHeader icon={Settings} title="Settings" description="Without keys everything still runs, with demo data for the AI steps." />
 
-      <div
-        className={`rounded-2xl border p-4 text-sm ${
-          savedProvider
-            ? "border-emerald-200 bg-emerald-50/60 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300"
-            : "border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
-        }`}
-      >
-        {savedProvider
-          ? `Live generation is on, using ${PROVIDER_LABELS[savedProvider]}.`
-          : "No LLM key saved. Policy, rules and design-system checks still run for real; LLM steps use demo data."}
-      </div>
+      <section className="flex flex-col gap-5 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+              <Sparkles aria-hidden className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="font-medium text-zinc-900 dark:text-zinc-50">Language model</h2>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">Reads your brief, drafts layouts and writes copy.</p>
+            </div>
+          </div>
+          <span className={savedProvider ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" : "inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}>
+            <span className={`h-1.5 w-1.5 rounded-full ${savedProvider ? "bg-emerald-500" : "bg-zinc-400"}`} />
+            {savedProvider ? `Connected · ${PROVIDER_LABELS[savedProvider]}` : "Not set"}
+          </span>
+        </div>
 
-      <div className="flex flex-col gap-5 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
             Provider
@@ -134,10 +135,7 @@ export default function SettingsPage() {
             spellCheck={false}
             className="w-full rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 font-mono text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:placeholder:text-zinc-500"
           />
-          <span className="text-xs text-zinc-400 dark:text-zinc-500">
-            Leave blank to use {PROVIDER_DEFAULT_MODELS[provider]}. If that model ever gets
-            retired, this is where you&apos;d point to its replacement.
-          </span>
+          <span className="text-xs text-zinc-400 dark:text-zinc-500">Blank uses {PROVIDER_DEFAULT_MODELS[provider]}.</span>
         </label>
 
         <div className="flex items-center gap-3">
@@ -159,14 +157,13 @@ export default function SettingsPage() {
             </button>
           ) : null}
         </div>
-      </div>
+      </section>
 
       <CloudflareSettings />
 
-      <p className="text-xs text-zinc-400 dark:text-zinc-500">
-        Keys and tokens are stored only in this browser&apos;s local storage. They&apos;re sent
-        directly with each request that needs them and are never saved on our server or logged
-        anywhere. Clearing your browser data removes them.
+      <p className="flex items-start gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+        <Lock aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        Keys stay in this browser. They&apos;re sent only with the requests that need them, never stored or logged on the server.
       </p>
     </main>
   );

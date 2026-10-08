@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Scale } from "lucide-react";
 import {
   clearCloudflareSettings,
   loadCloudflareSettings,
@@ -54,24 +55,27 @@ export function CloudflareSettings() {
   }
 
   const status = saved
-    ? "Jev runs on your own Cloudflare account — no daily limit."
+    ? "Your account · no limit"
     : quota?.available
-      ? `Shared Jev access: ${quota.remaining} of ${quota.limit} free analyses left today.`
-      : "Shared Jev access isn't available here — decisions use your LLM key or demo judgments.";
+      ? `Shared · ${quota.remaining} of ${quota.limit} left today`
+      : "Not set";
 
   return (
     <section className="flex flex-col gap-5 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-medium text-zinc-900 dark:text-zinc-50">Decision model (Jev)</h2>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          UX judgments are answered by TypeSafe&apos;s Jev on Cloudflare Workers AI. Add your own
-          Cloudflare account to skip the shared daily limit.
-        </p>
-        <p
-          className={`mt-1 text-sm ${saved ? "text-emerald-700 dark:text-emerald-300" : "text-zinc-600 dark:text-zinc-400"}`}
-        >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+            <Scale aria-hidden className="h-4 w-4" />
+          </span>
+          <div>
+            <h2 className="font-medium text-zinc-900 dark:text-zinc-50">Decision model (Jev)</h2>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">Answers the UX questions, on Cloudflare Workers AI.</p>
+          </div>
+        </div>
+        <span className={saved || quota?.available ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" : "inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}>
+          <span className={`h-1.5 w-1.5 rounded-full ${saved || quota?.available ? "bg-emerald-500" : "bg-zinc-400"}`} />
           {status}
-        </p>
+        </span>
       </div>
 
       <label className="flex flex-col gap-2">

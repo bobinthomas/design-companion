@@ -1,8 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { CompareTable, EVALUATION_QUESTION_COUNT, EvaluationReport, RunMeta } from "@/components/evaluate/EvaluationReport";
+import { ClipboardCheck, Plus } from "lucide-react";
+import { CompareSummary, EVALUATION_QUESTION_COUNT, EvaluationReport, RunMeta } from "@/components/evaluate/EvaluationReport";
+import { Disclosure } from "@/components/ui/Disclosure";
+import { NeedsAnalysis } from "@/components/ui/EmptyState";
+import { ModeBanner } from "@/components/ui/ModeBanner";
+import { friendlyNotices } from "@/lib/client/notices";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { DECISION_ICONS } from "@/lib/client/icons";
 import { requestEvaluation } from "@/lib/client/api";
 import { card, humanize, inputClass, primaryButton, secondaryButton, sectionTitle } from "@/lib/client/format";
 import { decisionsChangedSince, sessionLabel, withEvaluation, type AnalysisSession } from "@/lib/session/session";
@@ -60,13 +66,11 @@ export default function EvaluatePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">UX Evaluate</h1>
-        <p className="max-w-3xl text-sm text-zinc-500 dark:text-zinc-400">
-          Describe a UI or spec and check it against the task, UX rules, accessibility and your design system. It&apos;s judged
-          against a saved analysis, so the score means &ldquo;good for this problem&rdquo;, not good in general.
-        </p>
-      </header>
+      <PageHeader icon={ClipboardCheck} title="UX Evaluate" description="Score your own UI or spec against the decisions of a saved analysis." />
+
+      {run && (
+        <ModeBanner areas={run.provider === "mock" ? ["Scores use keyword-based judgments"] : []} details={friendlyNotices(run.notices)} />
+      )}
 
       {error && (
         <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
@@ -75,14 +79,7 @@ export default function EvaluatePage() {
       )}
 
       {sessions.length === 0 ? (
-        <section className={`${card} flex flex-col items-start gap-3 text-sm`}>
-          <p className="text-zinc-700 dark:text-zinc-300">
-            Evaluation needs decisions to judge against. Run an analysis first; it&apos;s saved in this browser.
-          </p>
-          <Link href="/analyze" className={primaryButton}>
-            Go to UX Analyze
-          </Link>
-        </section>
+        <NeedsAnalysis what="A UI is scored against the decisions of an analysis, so the score means good for that problem. Analyses are saved in this browser." />
       ) : (
         <form
           className={`${card} flex flex-col gap-4`}
@@ -109,9 +106,23 @@ export default function EvaluatePage() {
             </select>
           </label>
           {session?.outcome && (
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              {session.outcome.decisions.map((d) => `${d.label}: ${humanize(d.result.choice).toLowerCase()}`).join(" · ")}
-            </p>
+            <Disclosure summary={<>{session.outcome.decisions.length} decisions it&apos;s judged against</>}>
+              <ul className="flex flex-wrap gap-1.5">
+                {session.outcome.decisions.map((d) => {
+                  const Icon = DECISION_ICONS[d.decision];
+                  return (
+                    <li
+                      key={d.id}
+                      title={d.label}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-xs text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                    >
+                      <Icon aria-hidden className="h-3.5 w-3.5 text-zinc-400" />
+                      {humanize(d.result.choice)}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Disclosure>
           )}
 
           {drafts.map((d, i) => (
@@ -154,12 +165,11 @@ export default function EvaluatePage() {
             </button>
             {drafts.length < MAX_SUBJECTS && (
               <button type="button" className={secondaryButton} onClick={() => setDrafts((all) => [...all, { ...EMPTY }])}>
-                Add a solution to compare
+                <Plus aria-hidden className="h-3.5 w-3.5" />
+                Add one to compare
               </button>
             )}
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              {drafts.length * EVALUATION_QUESTION_COUNT} questions in one decision-model request.
-            </p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">{drafts.length * EVALUATION_QUESTION_COUNT} questions</p>
           </div>
         </form>
       )}
@@ -185,8 +195,8 @@ export default function EvaluatePage() {
               </select>
             )}
           </div>
-          <RunMeta run={run} stale={decisionsChangedSince(session, run.basedOn)} />
-          {run.evaluations.length > 1 && <CompareTable run={run} />}
+          <RunMeta run={run} stale={decisionsChangedSince(session, run.basedOn)} showNotices={run.provider !== "mock"} />
+          {run.evaluations.length > 1 && <CompareSummary run={run} />}
           <div className={`grid gap-4 ${run.evaluations.length > 1 ? "lg:grid-cols-2" : ""}`}>
             {run.evaluations.map((e) => (
               <EvaluationReport key={e.subjectId} evaluation={e} label={run.subjects.find((s) => s.id === e.subjectId)?.label ?? e.subjectId} />

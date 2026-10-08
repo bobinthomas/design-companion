@@ -3,7 +3,9 @@
 import { EVALUATION_CATEGORIES, EVALUATION_CATEGORY_LABELS, type DecisionQuestion, type EvaluationRun, type UXEvaluation } from "@/lib/schemas";
 import { Trophy } from "lucide-react";
 import { Disclosure } from "@/components/ui/Disclosure";
+import { DemoTag } from "@/components/ui/ModeBanner";
 import { PROVIDER_LABELS, card, pct, sectionTitle } from "@/lib/client/format";
+import { friendlyNotices } from "@/lib/client/notices";
 import evaluationQuestions from "@knowledge/questions/evaluation.json";
 
 export const EVALUATION_QUESTION_COUNT = evaluationQuestions.length;
@@ -42,12 +44,13 @@ export function issueSource(issue: UXEvaluation["issues"][number], evaluation: U
 
 export function RunMeta({ run, stale, showNotices = true }: { run: EvaluationRun; stale: boolean; showNotices?: boolean }) {
   return (
-    <div className="flex flex-col gap-1 text-sm text-zinc-500 dark:text-zinc-400">
-      <p>
-        Judged by <strong className="font-medium text-zinc-700 dark:text-zinc-300">{PROVIDER_LABELS[run.provider] ?? run.provider}</strong> ({run.model}) ·
-        evaluator {run.evaluations[0]?.versions.evaluator} · {new Date(run.evaluatedAt).toLocaleString()}
+    <div className="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+        Judged by <strong className="font-medium text-zinc-700 dark:text-zinc-300">{PROVIDER_LABELS[run.provider] ?? run.provider}</strong>
+        {run.provider === "mock" && <DemoTag />}
+        <span>· {new Date(run.evaluatedAt).toLocaleString()}</span>
       </p>
-      {showNotices && run.notices.map((n) => (
+      {showNotices && friendlyNotices(run.notices).map((n) => (
         <p key={n}>{n}</p>
       ))}
       {stale && (
@@ -88,8 +91,38 @@ export function IssueList({ evaluation, limit }: { evaluation: UXEvaluation; lim
   );
 }
 
+/** Score bars for some categories; hover a row for the evidence behind it. */
+function CategoryBars({ evaluation, categories }: { evaluation: UXEvaluation; categories: readonly (typeof EVALUATION_CATEGORIES)[number][] }) {
+  return (
+    <ul className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+      {categories.map((c) => {
+        const s = evaluation.categories[c];
+        const basis = [
+          ...s.evidence.map((e) => `${e.question} (${e.type === "noul" ? pct(Number(e.value)) : `level ${Number(e.value).toFixed(1)}`})`),
+          ...s.checks.map((id) => {
+            const check = evaluation.checks.find((x) => x.id === id);
+            return check ? `${check.passed ? "✓" : "✗"} ${check.label}` : id;
+          }),
+        ];
+        return (
+          <li key={c} className="text-sm" title={basis.join("\n")}>
+            <div className="flex justify-between gap-2">
+              <span className="text-zinc-700 dark:text-zinc-300">{EVALUATION_CATEGORY_LABELS[c]}</span>
+              <span className={`tabular-nums ${scoreTone(s.score)}`}>{s.score}</span>
+            </div>
+            <div className="mt-1 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800" aria-hidden>
+              <div className={`h-1.5 rounded-full ${barTone(s.score)}`} style={{ width: `${s.score}%` }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** One subject in full: overall score, 12 categories with their evidence, issues, checks. */
 export function EvaluationReport({ evaluation, label }: { evaluation: UXEvaluation; label: string }) {
+  const weak = EVALUATION_CATEGORIES.filter((c) => evaluation.categories[c].score < 85);
   return (
     <article className={`${card} flex flex-col gap-5`} aria-label={`Evaluation of ${label}`}>
       <header className="flex items-baseline justify-between gap-3">
@@ -101,45 +134,26 @@ export function EvaluationReport({ evaluation, label }: { evaluation: UXEvaluati
       </header>
 
       <section>
-        <p className={sectionTitle}>Categories</p>
-        <ul className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
-          {EVALUATION_CATEGORIES.map((c) => {
-            const s = evaluation.categories[c];
-            const basis = [
-              ...s.evidence.map((e) => `${e.question} (${e.type === "noul" ? pct(Number(e.value)) : `level ${Number(e.value).toFixed(1)}`})`),
-              ...s.checks.map((id) => {
-                const check = evaluation.checks.find((x) => x.id === id);
-                return check ? `${check.passed ? "✓" : "✗"} ${check.label}` : id;
-              }),
-            ];
-            return (
-              <li key={c} className="text-sm" title={basis.join("\n")}>
-                <div className="flex justify-between gap-2">
-                  <span className="text-zinc-700 dark:text-zinc-300">{EVALUATION_CATEGORY_LABELS[c]}</span>
-                  <span className={`tabular-nums ${scoreTone(s.score)}`}>{s.score}</span>
-                </div>
-                <div className="mt-1 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800" aria-hidden>
-                  <div className={`h-1.5 rounded-full ${barTone(s.score)}`} style={{ width: `${s.score}%` }} />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section>
         <p className={sectionTitle}>Issues</p>
         <div className="mt-2">
           <IssueList evaluation={evaluation} />
         </div>
       </section>
 
+      {weak.length > 0 && (
+        <section>
+          <p className={sectionTitle}>Needs work</p>
+          <CategoryBars evaluation={evaluation} categories={weak} />
+        </section>
+      )}
+
+      <Disclosure summary={weak.length > 0 ? `All 12 categories (${EVALUATION_CATEGORIES.length - weak.length} score 85+)` : "All 12 categories score 85+"}>
+        <CategoryBars evaluation={evaluation} categories={EVALUATION_CATEGORIES} />
+      </Disclosure>
+
       {evaluation.checks.length > 0 && (
-        <details className="text-sm">
-          <summary className="cursor-pointer font-medium text-zinc-700 dark:text-zinc-300">
-            Deterministic checks ({evaluation.checks.filter((c) => c.passed).length}/{evaluation.checks.length} passed)
-          </summary>
-          <ul className="mt-2 flex flex-col gap-1">
+        <Disclosure summary={`Checks in code (${evaluation.checks.filter((c) => c.passed).length}/${evaluation.checks.length} passed)`}>
+          <ul className="flex flex-col gap-1 text-sm">
             {evaluation.checks.map((c) => (
               <li key={c.id} className={c.passed ? "text-zinc-600 dark:text-zinc-400" : "text-rose-700 dark:text-rose-300"}>
                 {c.passed ? "✓" : "✗"} {c.label}
@@ -147,7 +161,7 @@ export function EvaluationReport({ evaluation, label }: { evaluation: UXEvaluati
               </li>
             ))}
           </ul>
-        </details>
+        </Disclosure>
       )}
     </article>
   );

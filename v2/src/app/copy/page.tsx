@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { AlertTriangle, Check, CircleCheck, Copy, Download, Type, XCircle } from "lucide-react";
+import { Disclosure } from "@/components/ui/Disclosure";
+import { NeedsAnalysis } from "@/components/ui/EmptyState";
+import { DemoTag, ModeBanner } from "@/components/ui/ModeBanner";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { friendlyNotices } from "@/lib/client/notices";
 import { postJson, credentials } from "@/lib/client/api";
 import { PROVIDER_LABELS, card, humanize, inputClass, pct, primaryButton, secondaryButton, sectionTitle } from "@/lib/client/format";
 import { activeDesignSystem } from "@/lib/design-system/client-storage";
@@ -50,6 +55,8 @@ export default function CopyPage() {
 
   const session = sessions.find((s) => s.id === sessionId);
   const run = session?.copy.find((r) => r.id === selectedRun) ?? session?.copy[0];
+  const lintErrors = run?.lint.filter((l) => l.severity === "error").length ?? 0;
+  const lintWarnings = run?.lint.filter((l) => l.severity === "warning").length ?? 0;
 
   async function generate() {
     if (!session) return;
@@ -79,14 +86,17 @@ export default function CopyPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">UI Copy</h1>
-        <p className="max-w-3xl text-sm text-zinc-500 dark:text-zinc-400">
-          Microcopy for the actions and states of a saved analysis. The decision model judges each action&apos;s risk, UX policy
-          decides what copy it needs (a confirmation, an undo, a count), and only then are the words written and checked
-          against the copy guidelines.
-        </p>
-      </header>
+      <PageHeader icon={Type} title="UI Copy" description="Words for each action and state, sized to its risk and checked against copy guidelines." />
+
+      {run && (
+        <ModeBanner
+          areas={[
+            ...(run.decisionModel.provider === "mock" ? ["Risk uses keyword-based judgments"] : []),
+            ...(run.source === "draft" ? [run.decisionModel.provider === "mock" ? "words come from templates" : "Words come from templates"] : []),
+          ]}
+          details={friendlyNotices(run.notices)}
+        />
+      )}
 
       {error && (
         <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
@@ -95,12 +105,7 @@ export default function CopyPage() {
       )}
 
       {sessions.length === 0 ? (
-        <section className={`${card} flex flex-col items-start gap-3 text-sm`}>
-          <p className="text-zinc-700 dark:text-zinc-300">Copy is written for an analysed problem. Run an analysis first.</p>
-          <Link href="/analyze" className={primaryButton}>
-            Go to UX Analyze
-          </Link>
-        </section>
+        <NeedsAnalysis what="Copy is written for the actions and states of an analysed problem. Analyses are saved in this browser." />
       ) : (
         <form
           className={`${card} flex flex-col gap-3 sm:flex-row sm:items-end`}
@@ -170,29 +175,49 @@ export default function CopyPage() {
                   URL.revokeObjectURL(url);
                 }}
               >
-                Download strings (JSON)
+                <Download aria-hidden className="h-3.5 w-3.5" />
+                Strings (JSON)
               </button>
             </div>
           </div>
 
-          <div className="flex flex-col gap-1 text-sm text-zinc-500 dark:text-zinc-400">
-            <p>
-              Risk judged by {PROVIDER_LABELS[run.decisionModel.provider] ?? run.decisionModel.provider} ({run.decisionModel.model}) · words by{" "}
-              {run.source === "draft" ? "templates (no LLM)" : run.model} · guidelines {run.versions.copyGuidelines}
+          <div className="flex flex-col gap-2">
+            <p className="flex flex-wrap items-center gap-2 text-sm">
+              {lintErrors === 0 && lintWarnings === 0 ? (
+                <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300">
+                  <CircleCheck aria-hidden className="h-4 w-4" />
+                  Meets every copy guideline
+                </span>
+              ) : (
+                <>
+                  {lintErrors > 0 && (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-300">
+                      <XCircle aria-hidden className="h-4 w-4" />
+                      {lintErrors} {lintErrors === 1 ? "error" : "errors"}
+                    </span>
+                  )}
+                  {lintWarnings > 0 && (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-300">
+                      <AlertTriangle aria-hidden className="h-4 w-4" />
+                      {lintWarnings} {lintWarnings === 1 ? "warning" : "warnings"}
+                    </span>
+                  )}
+                </>
+              )}
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">· Click any line to copy it</span>
             </p>
-            {run.notices.map((n) => (
-              <p key={n}>{n}</p>
-            ))}
-            {run.toneNotes && <p>Tone: {run.toneNotes}</p>}
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+              Risk by {PROVIDER_LABELS[run.decisionModel.provider] ?? run.decisionModel.provider}
+              {run.decisionModel.provider === "mock" && <DemoTag />}
+              <span>· words by {run.source === "draft" ? "templates" : run.model}</span>
+              {run.source === "draft" && <DemoTag />}
+              {run.toneNotes && <span>· {run.toneNotes}</span>}
+            </p>
             {decisionsChangedSince(session, run.basedOn) && (
-              <p role="status" className="text-amber-800 dark:text-amber-300">
-                ⚠ The decisions have changed since this copy was written. Write it again to reflect them.
+              <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+                The decisions have changed since this copy was written. Write it again to reflect them.
               </p>
             )}
-            <p>
-              {run.lint.filter((l) => l.severity === "error").length} guideline errors · {run.lint.filter((l) => l.severity === "warning").length}{" "}
-              warnings
-            </p>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
@@ -218,26 +243,32 @@ export default function CopyPage() {
                           ["notifiesOthers", t.risk.notifiesOthers, "Affects others"],
                           ["costsMoney", t.risk.costsMoney, "Costs money"],
                         ] as const
-                      ).map(([key, on, label]) => {
-                        const ev = t.risk!.evidence.find((e) => e.questionId.endsWith(key === "notifiesOthers" ? "notifies-others" : key === "costsMoney" ? "costs-money" : key));
-                        return (
-                          <span
-                            key={key}
-                            title={ev ? `${ev.question} ${pct(Number(ev.value))}` : undefined}
-                            className={`rounded px-1.5 py-0.5 ${on ? "bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300" : "bg-zinc-100 text-zinc-400 line-through dark:bg-zinc-800"}`}
-                          >
-                            {label}
-                          </span>
-                        );
-                      })}
+                      )
+                        .filter(([, on]) => on)
+                        .map(([key, , label]) => {
+                          const ev = t.risk!.evidence.find((e) => e.questionId.endsWith(key === "notifiesOthers" ? "notifies-others" : key === "costsMoney" ? "costs-money" : key));
+                          return (
+                            <span
+                              key={key}
+                              title={ev ? `${ev.question} ${pct(Number(ev.value))}` : undefined}
+                              className="rounded bg-violet-100 px-1.5 py-0.5 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300"
+                            >
+                              {label}
+                            </span>
+                          );
+                        })}
                       {t.bulk && <span className="rounded bg-violet-100 px-1.5 py-0.5 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">Bulk</span>}
                     </p>
                   )}
-                  <ul className="list-disc pl-4 text-xs text-zinc-500 dark:text-zinc-400">
-                    {t.requirements.map((r) => (
-                      <li key={r}>{r}</li>
-                    ))}
-                  </ul>
+                  {t.requirements.length > 0 && (
+                    <Disclosure summary={<span className="text-xs">What it needs ({t.requirements.length})</span>}>
+                      <ul className="list-disc pl-4 text-xs text-zinc-500 dark:text-zinc-400">
+                        {t.requirements.map((r) => (
+                          <li key={r}>{r}</li>
+                        ))}
+                      </ul>
+                    </Disclosure>
+                  )}
                 </header>
                 <ul className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
                   {run.slots
@@ -257,10 +288,15 @@ export default function CopyPage() {
                             <button
                               type="button"
                               onClick={() => copyText(s.id, entry.text)}
-                              className="text-left font-medium text-zinc-900 hover:text-violet-700 dark:text-zinc-50 dark:hover:text-violet-300"
+                              className="group flex items-start gap-2 text-left font-medium text-zinc-900 hover:text-violet-700 dark:text-zinc-50 dark:hover:text-violet-300"
                               title="Copy to clipboard"
                             >
-                              {entry.text} {copied === s.id && <span className="text-xs font-normal text-emerald-600">copied</span>}
+                              <span>{entry.text}</span>
+                              {copied === s.id ? (
+                                <Check aria-label="Copied" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                              ) : (
+                                <Copy aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-300 group-hover:text-violet-500 dark:text-zinc-600" />
+                              )}
                             </button>
                           )}
                           {entry && entry.alternatives.length > 0 && (
