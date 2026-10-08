@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { DemoTag } from "@/components/ui/ModeBanner";
+import { Disclosure } from "@/components/ui/Disclosure";
+import { StatusDot } from "@/components/ui/StatusDot";
+import { Wireframe } from "@/components/analyze/Wireframe";
 import type { DirectionCheck, EvaluationRun, LayoutBrainstorm, LayoutVariant, PolicyOutcome, UXEvaluation } from "@/lib/schemas";
 import {
-  CompareTable,
+  CompareSummary,
   EVALUATION_QUESTION_COUNT,
   EvaluationReport,
   IssueList,
@@ -13,8 +16,6 @@ import {
   scoreTone,
 } from "@/components/evaluate/EvaluationReport";
 import {
-  BAND_LABELS,
-  BAND_STYLES,
   card,
   humanize,
   inputClass,
@@ -54,7 +55,7 @@ function List({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-/** One direction: a region-by-region wireframe, then the reasoning behind it. */
+/** One direction: a sketch first; regions, reasoning and checks open on demand. */
 function DirectionCard({
   variant,
   check,
@@ -73,99 +74,93 @@ function DirectionCard({
           <h3 id={`direction-${variant.id}`} className="font-semibold text-zinc-900 dark:text-zinc-50">
             {variant.title}
           </h3>
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            {evaluation && (
-              <span className={`text-lg font-semibold tabular-nums ${scoreTone(evaluation.overallScore)}`} title="UX evaluation score">
-                {evaluation.overallScore}
-                <span className="text-xs font-normal text-zinc-400">/100</span>
+          {/* One number per direction: the evaluation score once there is one, otherwise decision confidence. */}
+          {evaluation ? (
+            <span className={`text-lg font-semibold tabular-nums ${scoreTone(evaluation.overallScore)}`} title="UX evaluation score">
+              {evaluation.overallScore}
+              <span className="text-xs font-normal text-zinc-400">/100</span>
+            </span>
+          ) : (
+            check && (
+              <span title={`${pct(check.confidence)}: mean confidence of the decisions this direction builds on`}>
+                <StatusDot band={check.band} />
               </span>
-            )}
-            {check && (
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${BAND_STYLES[check.band]}`}
-                title="Mean confidence of the decisions this direction builds on"
-              >
-                {pct(check.confidence)} · {BAND_LABELS[check.band]}
-              </span>
-            )}
-          </div>
+            )
+          )}
         </div>
         {variant.strategy !== variant.title && <p className="text-xs text-violet-700 dark:text-violet-300">{variant.strategy}</p>}
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{variant.summary}</p>
       </header>
 
-      <ol className="flex flex-col gap-2" aria-label={`${variant.title} regions, top to bottom`}>
-        {variant.regions.map((r, i) => (
-          <li key={`${r.name}-${i}`} className="rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 dark:border-zinc-800 dark:bg-zinc-950">
-            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">{r.name}</p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">{r.purpose}</p>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {r.components.map((c, j) =>
-                "component" in c ? (
-                  <li
-                    key={j}
-                    className="rounded-md bg-white px-2 py-1 text-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700"
-                    title={c.states.length > 0 ? `States: ${c.states.join(", ")}` : undefined}
-                  >
-                    <span className="font-medium text-zinc-900 dark:text-zinc-100">{names.componentName.get(c.component) ?? c.component}</span>
-                    {c.variant && <span className="text-zinc-500"> ({c.variant})</span>}
-                    <span className="text-zinc-500 dark:text-zinc-400"> · {c.purpose}</span>
-                    {c.states.length > 0 && <span className="block text-[11px] text-zinc-400">states: {c.states.join(", ")}</span>}
-                  </li>
-                ) : (
-                  <li
-                    key={j}
-                    className="rounded-md border border-dashed border-amber-400 bg-amber-50 px-2 py-1 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
-                  >
-                    <span aria-hidden>◌ </span>
-                    <span className="sr-only">Placeholder for a design-system gap: </span>
-                    {c.purpose}
-                    <span className="block text-[11px] opacity-75">{humanize(names.gapCapability.get(c.gap) ?? c.gap)} · not in your design system</span>
-                  </li>
-                )
-              )}
-            </ul>
-          </li>
-        ))}
-      </ol>
+      <Wireframe variant={variant} componentName={names.componentName} />
 
-      <details className="group text-sm">
-        <summary className="cursor-pointer font-medium text-zinc-700 marker:text-zinc-400 dark:text-zinc-300">Why this direction</summary>
-        <div className="mt-3 flex flex-col gap-3">
-          <p className="text-zinc-700 dark:text-zinc-300">{variant.rationale}</p>
-          <List title="Advantages" items={variant.advantages} />
-          <List title="Trade-offs" items={variant.tradeoffs} />
-          <List
-            title="Builds on these decisions"
-            items={variant.supportingDecisions.map((d) => {
-              const info = names.decision.get(d);
-              return info ? `${info.label}: ${humanize(info.choice)}` : humanize(d);
-            })}
-          />
-          {variant.rulesApplied.length > 0 && (
-            <div>
-              <p className={sectionTitle}>Rules</p>
-              <p className="mt-1 font-mono text-xs text-violet-700 dark:text-violet-300">
-                {variant.rulesApplied.map((r) => names.ruleCode.get(r) ?? r).join(" · ")}
-              </p>
-            </div>
-          )}
-          <List title="On phones" items={variant.mobileNotes} />
-          <List title="On desktop" items={variant.desktopNotes} />
-        </div>
-      </details>
+      <div className="flex flex-col gap-3">
+        <Disclosure summary={<>Regions and components ({variant.regions.length})</>}>
+          <ol className="flex flex-col gap-2" aria-label={`${variant.title} regions, top to bottom`}>
+            {variant.regions.map((r, i) => (
+              <li key={`${r.name}-${i}`} className="flex gap-2 text-sm">
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">
+                  {i + 1}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-medium text-zinc-900 dark:text-zinc-50">{r.name}</p>
+                  <ul className="mt-1 flex flex-wrap gap-1">
+                    {r.components.map((c, j) =>
+                      "component" in c ? (
+                        <li
+                          key={j}
+                          className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+                          title={`${c.purpose}${c.states.length > 0 ? ` · states: ${c.states.join(", ")}` : ""}`}
+                        >
+                          {names.componentName.get(c.component) ?? c.component}
+                          {c.variant && <span className="text-zinc-500"> ({c.variant})</span>}
+                        </li>
+                      ) : (
+                        <li
+                          key={j}
+                          title={c.purpose}
+                          className="rounded-md border border-dashed border-amber-400 bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+                        >
+                          <span className="sr-only">Placeholder for a design-system gap: </span>
+                          {humanize(names.gapCapability.get(c.gap) ?? c.gap)} (missing)
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Disclosure>
 
-      {evaluation && evaluation.issues.length > 0 && (
-        <div>
-          <p className={sectionTitle}>Top issues</p>
-          <div className="mt-2">
-            <IssueList evaluation={evaluation} limit={2} />
+        <Disclosure summary="Why this direction">
+          <div className="flex flex-col gap-3 text-sm">
+            <p className="text-zinc-700 dark:text-zinc-300">{variant.rationale}</p>
+            <List title="Advantages" items={variant.advantages} />
+            <List title="Trade-offs" items={variant.tradeoffs} />
+            <List
+              title="Builds on these decisions"
+              items={variant.supportingDecisions.map((d) => {
+                const info = names.decision.get(d);
+                return info ? `${info.label}: ${humanize(info.choice)}` : humanize(d);
+              })}
+            />
+            {variant.rulesApplied.length > 0 && (
+              <div>
+                <p className={sectionTitle}>Rules</p>
+                <p className="mt-1 font-mono text-xs text-violet-700 dark:text-violet-300">
+                  {variant.rulesApplied.map((r) => names.ruleCode.get(r) ?? r).join(" · ")}
+                </p>
+              </div>
+            )}
+            <List title="On phones" items={variant.mobileNotes} />
+            <List title="On desktop" items={variant.desktopNotes} />
           </div>
-        </div>
-      )}
+        </Disclosure>
+      </div>
 
       {check && (check.uncoveredDecisions.length > 0 || check.unusedComponents.length > 0) && (
-        <div className="rounded-lg bg-zinc-100 p-2.5 text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+        <div className="mt-auto rounded-lg bg-zinc-100 p-2.5 text-xs text-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-400">
           {check.uncoveredDecisions.length > 0 && (
             <p>Doesn&apos;t show: {check.uncoveredDecisions.map((d) => names.decision.get(d)?.label ?? humanize(d)).join(", ")}</p>
           )}
@@ -345,12 +340,26 @@ export function LayoutDirections({
             {evaluation && (
               <>
                 <RunMeta run={evaluation} stale={stale(evaluation.basedOn)} showNotices={false} />
-                <CompareTable run={evaluation} />
-                <details>
-                  <summary className="cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    Full reports: every category&apos;s evidence, all issues, all checks
-                  </summary>
-                  <div className="mt-3 grid gap-4 lg:grid-cols-2">
+                <CompareSummary run={evaluation} />
+                {evaluation.evaluations.some((e) => e.issues.length > 0) && (
+                  <div className="flex flex-col gap-2">
+                    <h3 className={sectionTitle}>Top issues</h3>
+                    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                      {evaluation.evaluations
+                        .filter((e) => e.issues.length > 0)
+                        .map((e) => (
+                          <div key={e.subjectId} className={`${card} flex flex-col gap-2`}>
+                            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
+                              {evaluation.subjects.find((s) => s.id === e.subjectId)?.label ?? e.subjectId}
+                            </p>
+                            <IssueList evaluation={e} limit={2} />
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+                <Disclosure summary="Full reports: evidence, all issues, all checks">
+                  <div className="grid gap-4 lg:grid-cols-2">
                     {evaluation.evaluations.map((e) => (
                       <EvaluationReport
                         key={e.subjectId}
@@ -359,7 +368,7 @@ export function LayoutDirections({
                       />
                     ))}
                   </div>
-                </details>
+                </Disclosure>
               </>
             )}
           </section>

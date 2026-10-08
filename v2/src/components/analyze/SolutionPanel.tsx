@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Box, CircleCheck, Puzzle } from "lucide-react";
 import type { GapResolutionKind, PolicyOutcome } from "@/lib/schemas";
 import {
   GAP_BEHAVIOR_LABELS,
@@ -107,47 +108,61 @@ export function SolutionPanel({
   onSettleGap: (gapId: string, kind: GapResolutionKind, reason: string) => void;
   onReopenGap: (gapId: string) => void;
 }) {
+  const openGaps = outcome.gaps.filter((g) => g.status === "open").length;
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       <section className={card} aria-labelledby="patterns-title">
         <h2 id="patterns-title" className={sectionTitle}>
           Patterns
         </h2>
-        <ul className="mt-3 flex flex-col gap-2 text-sm">
+        <ul className="mt-3 flex flex-col gap-2.5 text-sm">
           {outcome.patterns.map((p) => (
-            <li key={p.pattern} className="flex items-center justify-between gap-2">
-              <span className={p.role === "primary" ? "font-semibold text-zinc-900 dark:text-zinc-50" : "text-zinc-700 dark:text-zinc-300"}>
-                {p.name}
-                {p.role === "primary" && <span className="ml-1.5 text-xs font-normal text-violet-700 dark:text-violet-300">primary</span>}
+            <li key={p.pattern} className="flex flex-col gap-1">
+              <span className="flex items-center justify-between gap-2">
+                <span className={p.role === "primary" ? "font-semibold text-zinc-900 dark:text-zinc-50" : "text-zinc-700 dark:text-zinc-300"}>
+                  {p.name}
+                  {p.role === "primary" && <span className="ml-1.5 text-xs font-normal text-violet-700 dark:text-violet-300">primary</span>}
+                </span>
+                <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.round(p.score * 100)}%</span>
               </span>
-              <span className="text-xs text-zinc-400">fit {Math.round(p.score * 100)}%</span>
+              <span className="h-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800" aria-hidden>
+                <span className="block h-full rounded-full bg-violet-500" style={{ width: `${Math.round(p.score * 100)}%` }} />
+              </span>
             </li>
           ))}
           {outcome.patterns.length === 0 && <li className="text-zinc-500">No pattern fits strongly.</li>}
         </ul>
         {outcome.requiredStates.length > 0 && (
-          <p className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
-            Required states: {outcome.requiredStates.join(", ")}
-          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">States:</span>
+            {outcome.requiredStates.map((st) => (
+              <span key={st} className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                {st}
+              </span>
+            ))}
+          </div>
         )}
       </section>
 
       <section className={card} aria-labelledby="components-title">
         <h2 id="components-title" className={sectionTitle}>
-          Components ({outcome.versions.designSystem.id} {outcome.versions.designSystem.version})
+          Components <span className="normal-case tracking-normal">({outcome.components.length})</span>
         </h2>
-        <ul className="mt-3 flex flex-col gap-2 text-sm">
+        <ul className="mt-3 flex flex-wrap gap-1.5">
           {outcome.components.map((c) => (
-            <li key={c.component}>
-              <span className="font-medium text-zinc-900 dark:text-zinc-50">{c.name}</span>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                {" "}
-                · {c.serves.map(humanize).join(", ")}
-                {c.via.includes("composite") ? " (composed)" : ""}
-              </span>
+            <li
+              key={c.component}
+              title={`${c.serves.map(humanize).join(", ")}${c.via.includes("composite") ? " (composed)" : ""}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-xs font-medium text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+            >
+              <Box aria-hidden className="h-3.5 w-3.5 text-zinc-400" />
+              {c.name}
             </li>
           ))}
         </ul>
+        <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+          From {outcome.versions.designSystem.id} {outcome.versions.designSystem.version}. Hover a component to see what it covers.
+        </p>
       </section>
 
       <section className={card} aria-labelledby="gaps-title">
@@ -156,21 +171,33 @@ export function SolutionPanel({
         </h2>
         {outcome.blocked && (
           <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-2.5 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
-            Generation is blocked until critical gaps are resolved or accepted.
+            Layouts are blocked until critical gaps are resolved or accepted.
           </p>
         )}
-        <ul className="mt-3 flex flex-col gap-2">
-          {outcome.gaps.map((g) => (
-            <GapItem
-              key={g.id}
-              gap={g}
-              busy={busy}
-              onSettle={(kind, reason) => onSettleGap(g.id, kind, reason)}
-              onReopen={() => onReopenGap(g.id)}
-            />
-          ))}
-          {outcome.gaps.length === 0 && <li className="text-sm text-zinc-500">None — your design system can build everything this needs.</li>}
-        </ul>
+        {outcome.gaps.length === 0 ? (
+          <p className="mt-3 flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+            <CircleCheck aria-hidden className="h-5 w-5" />
+            No gaps. Your design system covers everything.
+          </p>
+        ) : (
+          <>
+            <p className="mt-3 flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+              <Puzzle aria-hidden className="h-4 w-4 text-amber-500" />
+              {openGaps > 0 ? `${openGaps} open of ${outcome.gaps.length}` : `All ${outcome.gaps.length} settled`}
+            </p>
+            <ul className="mt-3 flex flex-col gap-2">
+              {outcome.gaps.map((g) => (
+                <GapItem
+                  key={g.id}
+                  gap={g}
+                  busy={busy}
+                  onSettle={(kind, reason) => onSettleGap(g.id, kind, reason)}
+                  onReopen={() => onReopenGap(g.id)}
+                />
+              ))}
+            </ul>
+          </>
+        )}
       </section>
     </div>
   );

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ClipboardCheck, FileText, LayoutTemplate, Scale } from "lucide-react";
 import { BriefForm } from "@/components/analyze/BriefForm";
-import { DecisionCard } from "@/components/analyze/DecisionCard";
+import { DecisionList } from "@/components/analyze/DecisionList";
 import { DecisionInspector } from "@/components/analyze/DecisionInspector";
 import { LayoutDirections } from "@/components/analyze/LayoutDirections";
 import { QuestionsTable } from "@/components/analyze/QuestionsTable";
@@ -282,17 +282,13 @@ export default function AnalyzePage() {
                 {w}
               </p>
             ))}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {outcome.decisions.map((d) => (
-                <DecisionCard
-                  key={d.id}
-                  decision={d}
-                  accepted={isAccepted(session, d.decision, d.result.choice)}
-                  onAccept={() => commit(acceptDecision(session, d.decision, d.result.choice))}
-                  onInspect={() => setInspecting(d.decision)}
-                />
-              ))}
-            </div>
+            <DecisionList
+              decisions={outcome.decisions}
+              isAccepted={(d) => isAccepted(session, d.decision, d.result.choice)}
+              onAccept={(d) => commit(acceptDecision(session, d.decision, d.result.choice))}
+              onAcceptAll={(ds) => commit(ds.reduce((s, d) => acceptDecision(s, d.decision, d.result.choice), session))}
+              onInspect={(d) => setInspecting(d.decision)}
+            />
           </section>
 
           <SolutionPanel

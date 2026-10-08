@@ -1,6 +1,8 @@
 "use client";
 
 import { EVALUATION_CATEGORIES, EVALUATION_CATEGORY_LABELS, type DecisionQuestion, type EvaluationRun, type UXEvaluation } from "@/lib/schemas";
+import { Trophy } from "lucide-react";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { PROVIDER_LABELS, card, pct, sectionTitle } from "@/lib/client/format";
 import evaluationQuestions from "@knowledge/questions/evaluation.json";
 
@@ -198,6 +200,99 @@ export function CompareTable({ run }: { run: EvaluationRun }) {
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/**
+ * Comparison led by the answer: who leads and where the others fall short,
+ * then only the categories where scores differ. Ties fold into the full table.
+ */
+export function CompareSummary({ run }: { run: EvaluationRun }) {
+  const label = (id: string) => run.subjects.find((s) => s.id === id)?.label ?? id;
+  const evals = run.evaluations;
+  if (evals.length < 2) return <CompareTable run={run} />;
+
+  const top = Math.max(...evals.map((e) => e.overallScore));
+  const leaders = evals.filter((e) => e.overallScore === top);
+  const rows = EVALUATION_CATEGORIES.map((c) => ({ key: c, name: EVALUATION_CATEGORY_LABELS[c], scores: evals.map((e) => e.categories[c].score) }));
+  const differing = rows.filter((r) => Math.max(...r.scores) !== Math.min(...r.scores));
+  const ties = rows.length - differing.length;
+
+  const headline =
+    leaders.length === evals.length
+      ? `All ${evals.length} directions tie at ${top}`
+      : `${leaders.map((e) => label(e.subjectId)).join(" and ")} ${leaders.length > 1 ? "lead" : "leads"} with ${top}`;
+  const trailing = evals
+    .filter((e) => e.overallScore !== top)
+    .map((e) => {
+      const i = evals.indexOf(e);
+      const weakest = differing
+        .map((r) => ({ name: r.name, score: r.scores[i], gap: Math.max(...r.scores) - r.scores[i] }))
+        .sort((a, b) => b.gap - a.gap)[0];
+      return `${label(e.subjectId)} scores ${e.overallScore}${weakest && weakest.gap > 0 ? `, mostly on ${weakest.name.toLowerCase()} (${weakest.score})` : ""}.`;
+    });
+
+  return (
+    <div className={`${card} flex flex-col gap-5`}>
+      <div className="flex items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+          <Trophy aria-hidden className="h-5 w-5" />
+        </span>
+        <div>
+          <p className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{headline}</p>
+          {trailing.map((t) => (
+            <p key={t} className="text-sm text-zinc-600 dark:text-zinc-400">
+              {t}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      {differing.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[28rem] text-sm">
+            <caption className="sr-only">Categories where the directions score differently.</caption>
+            <thead>
+              <tr className="text-left">
+                <th scope="col" className={`pb-2 font-medium ${sectionTitle}`}>
+                  Where they differ
+                </th>
+                {evals.map((e) => (
+                  <th key={e.subjectId} scope="col" className="pb-2 pl-4 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                    {label(e.subjectId)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {differing.map((row) => (
+                <tr key={row.key}>
+                  <th scope="row" className="py-1.5 pr-2 text-left font-normal text-zinc-700 dark:text-zinc-300">
+                    {row.name}
+                  </th>
+                  {row.scores.map((score, i) => (
+                    <td key={i} className="py-1.5 pl-4">
+                      <span className="flex items-center gap-2">
+                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800" aria-hidden>
+                          <span className={`block h-full rounded-full ${barTone(score)}`} style={{ width: `${score}%` }} />
+                        </span>
+                        <span className={`w-7 text-right text-xs font-medium tabular-nums ${scoreTone(score)}`}>{score}</span>
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Disclosure
+        summary={ties > 0 ? `${ties} ${ties === 1 ? "category scores" : "categories score"} the same · full table` : "Full table"}
+      >
+        <CompareTable run={run} />
+      </Disclosure>
     </div>
   );
 }
