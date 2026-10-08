@@ -60,6 +60,23 @@ describe("deterministic draft composer", () => {
     expect(draft.variants[0].pattern).toBe("data-table");
   });
 
+  it("places every region, and lets each strategy change the arrangement, not just the order", () => {
+    const draft = composeDirections(expense, policy());
+    const place = (variant: number) => Object.fromEntries(draft.variants[variant].regions.map((r) => [r.name, r.placement]));
+    for (const v of draft.variants) {
+      expect(v.regions.every((r) => r.placement)).toBe(true);
+      expect(v.regions.filter((r) => r.placement === "main")).toHaveLength(1);
+    }
+    // Task first: list in the main column, detail beside it, confirmations floating.
+    expect(place(0)).toMatchObject({ "Search and filters": "top", Detail: "side-end", "Feedback and confirmation": "overlay" });
+    // Focus first: the open item takes the main column and the list moves beside it.
+    expect(place(2)).toMatchObject({ "Open item": "main", "Review and approve expenses": "side-start" });
+
+    // An inline message on a sign-up form sits in the page, not over it.
+    const signup = composeDirections(subscription, policy(subscription));
+    expect(signup.variants[0].regions.find((r) => r.name === "Feedback and confirmation")?.placement).toBe("main");
+  });
+
   it("uses every selected component, shows every decision, and carries the required data states", () => {
     const outcome = policy();
     const draft = composeDirections(expense, outcome);

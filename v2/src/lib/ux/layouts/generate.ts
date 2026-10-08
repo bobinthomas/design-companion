@@ -59,6 +59,11 @@ Rules:
 - "pattern" must be one of the listed pattern ids. "supportingDecisions" may only list decided slots.
   "rulesApplied" may only list the rule ids given.
 - List the states each component must show ("states") where they matter: loading, empty, error, success and so on.
+- Give every region a "placement": "top" (full-width above the content: page actions, search, filters, bulk bar),
+  "main" (the primary column), "side-start" / "side-end" (a column beside main: navigation, list, detail panel),
+  "bottom" (a footer or sticky action bar) or "overlay" (dialogs and toasts). The primary task's region is "main";
+  other "main" regions stack with it (e.g. an inline message above a form). Placement is how directions differ
+  visually, so use it to express the strategy.
 - Write rationale, advantages and trade-offs in plain designer language, specific to this problem.
 - Do not score or rate the directions; confidence and evaluation are computed separately.
 - Record any assumption you make in "assumptions".
@@ -76,6 +81,7 @@ Return JSON only:
       "supportingDecisions": ["<decided slot>"],
       "regions": [
         { "name": string, "purpose": string,
+          "placement": "top" | "main" | "side-start" | "side-end" | "bottom" | "overlay",
           "components": [ { "component": "<component id>", "variant"?: string, "purpose": string, "states": ["<state>"] }
                         | { "gap": "<gap id>", "purpose": string } ] }
       ],

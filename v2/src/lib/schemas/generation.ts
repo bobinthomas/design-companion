@@ -11,6 +11,15 @@ import { decisionTypeSchema, kebabIdSchema, semverSchema, stateSchema } from "./
  * is missing, the generator must emit a typed gap placeholder (§21c).
  */
 
+/**
+ * Where a region sits on the screen. "top" spans the full width above the
+ * body (toolbars, filters, page actions); "side-start"/"side-end" flank the
+ * main column; "overlay" floats above the page (dialogs, toasts).
+ */
+export const REGION_PLACEMENTS = ["top", "main", "side-start", "side-end", "bottom", "overlay"] as const;
+export const regionPlacementSchema = z.enum(REGION_PLACEMENTS);
+export type RegionPlacement = z.infer<typeof regionPlacementSchema>;
+
 export interface GenerationVocabulary {
   patternIds: readonly string[];
   componentIds: readonly string[];
@@ -55,6 +64,8 @@ function makeSchemas(vocab?: GenerationVocabulary) {
   const region = z.object({
     name: z.string().min(1),
     purpose: z.string().min(1),
+    /** Optional so runs saved before placement existed still parse; previews infer it then. */
+    placement: regionPlacementSchema.optional(),
     components: z.array(z.union([componentUsage, gapPlaceholder])).min(1),
   });
 

@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Maximize2 } from "lucide-react";
 import { DemoTag } from "@/components/ui/ModeBanner";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { StatusDot } from "@/components/ui/StatusDot";
-import { Wireframe } from "@/components/analyze/Wireframe";
-import type { DirectionCheck, EvaluationRun, LayoutBrainstorm, LayoutVariant, PolicyOutcome, UXEvaluation } from "@/lib/schemas";
+import { LayoutPreview, PREVIEW_SIZE, type PreviewDevice } from "@/components/preview/LayoutPreview";
+import { PreviewDialog } from "@/components/preview/PreviewDialog";
+import { ScaledFrame } from "@/components/preview/ScaledFrame";
+import type { CopyRun, DirectionCheck, EvaluationRun, LayoutBrainstorm, LayoutVariant, PolicyOutcome, UXEvaluation, UXState } from "@/lib/schemas";
 import {
   CompareSummary,
   EVALUATION_QUESTION_COUNT,
@@ -27,14 +29,18 @@ import {
 
 interface Lookups {
   componentName: Map<string, string>;
+  /** "Bulk action bar" for a gap id, for placeholders. */
+  gapLabel: (gapId: string) => string;
   ruleCode: Map<string, string>;
   decision: Map<string, { label: string; choice: string }>;
   gapCapability: Map<string, string>;
 }
 
 function lookups(outcome: PolicyOutcome): Lookups {
+  const gapCapability = new Map(outcome.gaps.map((g) => [g.id, g.capability]));
   return {
     componentName: new Map(outcome.components.map((c) => [c.component, c.name])),
+    gapLabel: (id) => humanize(gapCapability.get(id) ?? id),
     ruleCode: new Map(outcome.rulesFired.map((r) => [r.ruleId, r.code])),
     decision: new Map(outcome.decisions.map((d) => [d.decision, { label: d.label, choice: d.result.choice }])),
     gapCapability: new Map(outcome.gaps.map((g) => [g.id, g.capability])),
@@ -61,11 +67,19 @@ function DirectionCard({
   check,
   evaluation,
   names,
+  state,
+  copy,
+  device,
+  onOpen,
 }: {
   variant: LayoutVariant;
   check?: DirectionCheck;
   evaluation?: UXEvaluation;
   names: Lookups;
+  state: UXState;
+  copy?: CopyRun;
+  device: PreviewDevice;
+  onOpen: () => void;
 }) {
   return (
     <article className={`${card} flex flex-col gap-4`} aria-labelledby={`direction-${variant.id}`}>
@@ -92,7 +106,29 @@ function DirectionCard({
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{variant.summary}</p>
       </header>
 
-      <Wireframe variant={variant} componentName={names.componentName} />
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Open full preview of ${variant.title}`}
+        className="group relative overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 text-left dark:border-zinc-800 dark:bg-zinc-950"
+      >
+        <ScaledFrame
+          width={PREVIEW_SIZE[device].width}
+          height={PREVIEW_SIZE[device].height}
+          fit={device === "phone" ? "contain" : "width"}
+          className={device === "phone" ? "aspect-[4/5] p-3" : ""}
+        >
+          <div aria-hidden inert className={`h-full w-full overflow-hidden ${device === "phone" ? "rounded-[2.5rem] ring-1 ring-black/10" : ""}`}>
+            <LayoutPreview variant={variant} state={state} componentName={names.componentName} gapLabel={names.gapLabel} copy={copy} device={device} />
+          </div>
+        </ScaledFrame>
+        <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/25 group-hover:opacity-100 group-focus-visible:bg-black/25 group-focus-visible:opacity-100">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-zinc-900 shadow-lg">
+            <Maximize2 aria-hidden className="h-4 w-4" />
+            Open preview
+          </span>
+        </span>
+      </button>
 
       <div className="flex flex-col gap-3">
         <Disclosure summary={<>Regions and components ({variant.regions.length})</>}>
@@ -187,7 +223,13 @@ export function LayoutDirections({
   selectedRunId,
   onSelectRun,
   onNext,
+  state,
+  copy,
 }: {
+  /** The analysed problem, for the previews' sample content. */
+  state: UXState;
+  /** The latest UI copy run, so previews use its words when there is one. */
+  copy?: CopyRun;
   /** Layouts and their evaluation are separate steps of the Analyze flow. */
   view: "layouts" | "evaluate";
   /** Lifted to the page so both views show the same run. */
@@ -207,6 +249,8 @@ export function LayoutDirections({
   onEvaluate: (run: LayoutBrainstorm) => void;
 }) {
   const [instruction, setInstruction] = useState("");
+  const [previewing, setPreviewing] = useState<number | null>(null);
+  const device: PreviewDevice = state.context.device === "mobile" ? "phone" : "desktop";
   const run = runs.find((r) => r.id === selectedRunId) ?? runs[0];
   const names = lookups(outcome);
   const blocking = outcome.gaps.filter((g) => g.behavior === "block");
@@ -295,13 +339,17 @@ export function LayoutDirections({
             )}
           </div>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {run.output.variants.map((v) => (
+            {run.output.variants.map((v, i) => (
               <DirectionCard
                 key={v.id}
                 variant={v}
                 check={run.checks.find((c) => c.variantId === v.id)}
                 evaluation={evaluation?.evaluations.find((e) => e.subjectId === v.id)}
                 names={names}
+                state={state}
+                copy={copy}
+                device={device}
+                onOpen={() => setPreviewing(i)}
               />
             ))}
           </div>
@@ -374,6 +422,19 @@ export function LayoutDirections({
           </section>
           )}
         </>
+      )}
+      {run && previewing !== null && run.output.variants[previewing] && (
+        <PreviewDialog
+          variants={run.output.variants}
+          index={previewing}
+          onIndex={setPreviewing}
+          onClose={() => setPreviewing(null)}
+          state={state}
+          componentName={names.componentName}
+          gapLabel={names.gapLabel}
+          copy={copy}
+          initialDevice={device}
+        />
       )}
     </section>
   );

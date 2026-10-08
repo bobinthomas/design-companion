@@ -1122,7 +1122,7 @@ Everything in [knowledge/](knowledge/) is validated at module load by [src/lib/k
 
 | File | Contents |
 |---|---|
-| `manifest.json` | Versions: question set 1.1.0, rules 0.2.0, policy 1.2.0, patterns 0.2.0, capabilities 1.0.0, compositions 1.0.0, normalization 1.0.0, prompts 1.2.0 (layout, copy and feedback prompts), evaluator 1.0.0 (covers `evaluator.json` and the evaluation questions), copy guidelines 1.0.0, feedback rules 1.0.0. Rules and patterns become 1.0.0 once a designer has reviewed them |
+| `manifest.json` | Versions: question set 1.1.0, rules 0.2.0, policy 1.2.0, patterns 0.2.0, capabilities 1.0.0, compositions 1.0.0, normalization 1.0.0, prompts 1.3.0 (layout, copy and feedback prompts), evaluator 1.0.0 (covers `evaluator.json` and the evaluation questions), copy guidelines 1.0.0, feedback rules 1.0.0. Rules and patterns become 1.0.0 once a designer has reviewed them |
 | `policy.json` | Confidence thresholds (0.85 / 0.65), noul threshold (0.7), quota (2/IP/day), gap behaviors, capability-mapping confidences and question cap, and **ranking**: tie tolerance 0.25, prior weight 1, priority weights (3 / 2 / 1 / 0.5), design-system penalties, max 3 alternatives |
 | `ux-rules/*.json` | **50 UX rules** in 11 files: accessibility, tables, filtering, search, layout, error-prevention, feedback, navigation, selection, forms, responsive |
 | `patterns.json` | **14 UX patterns**, defined by capabilities |
@@ -1389,7 +1389,7 @@ UI Copy (PRD §24). The server:
   "slots": [ { "id": "reject.dialog-confirm", "target": "reject", "kind": "dialog-confirm", "label": "Confirm button", "maxChars": 24, "guidance": [ … ] } ],
   "copy": { "reject.dialog-confirm": { "text": "Reject {count}", "alternatives": [] } },
   "lint": [ { "slotId": "…", "guidelineId": "…", "code": "…", "severity": "warning", "message": "…" } ],
-  "results": [ … ], "basedOn": [ … ], "versions": { "copyGuidelines": "1.0.0", "prompts": "1.2.0", "decisionModel": "…" } }
+  "results": [ … ], "basedOn": [ … ], "versions": { "copyGuidelines": "1.0.0", "prompts": "1.3.0", "decisionModel": "…" } }
 ```
 
 `400` when the state lists no actions.
@@ -1411,7 +1411,7 @@ Feedback Summary (PRD §25).
                 "recommendations": [ { "ruleId": "fb.surface-frequent", "code": "FB_SURFACE_FREQUENT", "text": "…",
                                        "capabilities": ["primary-action"], "relatedRules": ["SEARCH_REQUIRED"] } ] } ],
   "positives": [ { "title": "…", "evidence": [ … ] } ], "nextQuestions": [ … ], "results": [ … ],
-  "versions": { "feedbackRules": "1.0.0", "prompts": "1.2.0", "decisionModel": "…" } }
+  "versions": { "feedbackRules": "1.0.0", "prompts": "1.3.0", "decisionModel": "…" } }
 ```
 
 ### `POST /api/design-system/review`

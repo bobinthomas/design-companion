@@ -239,7 +239,7 @@ export default function AnalyzePage() {
         </p>
       )}
 
-      <div ref={stepperRef} className="sticky top-12 z-[5] -mx-2 scroll-mt-16 bg-zinc-50/90 px-2 py-2 backdrop-blur dark:bg-black/80">
+      <div ref={stepperRef} className="sticky top-12 z-[5] -mx-2 scroll-mt-16 bg-zinc-50 px-2 py-2 dark:bg-black">
         <Stepper label="Analysis steps" steps={steps} current={current} onSelect={goTo} />
       </div>
 
@@ -321,6 +321,8 @@ export default function AnalyzePage() {
           selectedRunId={layoutRunId}
           onSelectRun={setLayoutRunId}
           onNext={() => goTo("evaluate")}
+          state={session.state!}
+          copy={session.copy[0]}
           outcome={outcome}
           runs={session.layouts}
           evaluations={session.evaluations}

@@ -7,6 +7,7 @@ import type {
   LayoutRegion,
   LayoutVariant,
   PolicyOutcome,
+  RegionPlacement,
   UXState,
 } from "@/lib/schemas";
 
@@ -52,6 +53,27 @@ const KIND_BY_CATEGORY: Record<string, RegionKind> = {
 
 /** States the main work region must represent, when policy requires them. */
 const DATA_STATES = new Set(["loading", "empty", "error", "populated", "success"]);
+
+/** Capabilities that float above the page rather than taking space in it. */
+const FLOATING = new Set(["modal-dialog", "destructive-confirmation", "toast-notification", "undo-action"]);
+
+function placementOf(kind: RegionKind, ctx: Context): RegionPlacement {
+  switch (kind) {
+    case "orientation":
+      return ["sidebar"].includes(ctx.choices.navigation ?? "") ? "side-start" : "top";
+    case "overview":
+    case "find":
+    case "bulk":
+    case "actions":
+      return "top";
+    case "detail":
+      return ctx.choices.detailView === "modal" ? "overlay" : "side-end";
+    case "feedback":
+      return [...(ctx.regions.get("feedback")?.capabilities ?? [])].some((c) => FLOATING.has(c)) ? "overlay" : "main";
+    default:
+      return "main";
+  }
+}
 
 function capabilityName(id: string): string {
   return CAPABILITY_BY_ID.get(id)?.name ?? id;
@@ -132,6 +154,8 @@ interface Strategy {
   title: string;
   applies: (ctx: Context) => boolean;
   order: RegionKind[];
+  /** Placement overrides that carry the strategy's idea (e.g. the open item takes the main column). */
+  place?: Partial<Record<RegionKind, RegionPlacement>>;
   /** Region name and purpose overrides that carry the strategy's idea. */
   rename?: Partial<Record<RegionKind, (ctx: Context) => { name: string; purpose: string }>>;
   summary: (ctx: Context) => string;
@@ -189,6 +213,7 @@ const STRATEGIES: Strategy[] = [
     title: "Focus first",
     applies: (ctx) => has(ctx, "detail", "work"),
     order: ["detail", "work", "find", "bulk", "orientation", "overview", "actions", "feedback"],
+    place: { detail: "main", work: "side-start" },
     rename: {
       detail: () => ({ name: "Open item", purpose: "One item in full, kept open while moving through the list" }),
       work: (ctx) => ({ name: ctx.task, purpose: "A compact list beside the open item, for moving to the next one" }),
@@ -230,11 +255,14 @@ function compose(ctx: Context, strategy: Strategy): LayoutVariant {
     const region = ctx.regions.get(kind);
     if (!region) return [];
     const text = (strategy.rename?.[kind] ?? REGION_TEXT[kind])(ctx);
-    return [{ ...text, components: region.entries.map((e) => ({ ...e })) }];
+    const placement = strategy.place?.[kind] ?? placementOf(kind, ctx);
+    return [{ ...text, placement, components: region.entries.map((e) => ({ ...e })) }];
   });
   // Any region kind the order doesn't mention still has to appear.
   for (const [kind, region] of ctx.regions) {
-    if (!strategy.order.includes(kind)) regions.push({ ...REGION_TEXT[kind](ctx), components: [...region.entries] });
+    if (!strategy.order.includes(kind)) {
+      regions.push({ ...REGION_TEXT[kind](ctx), placement: placementOf(kind, ctx), components: [...region.entries] });
+    }
   }
 
   const shown = new Set([...ctx.regions.values()].flatMap((r) => [...r.capabilities]));
