@@ -22,6 +22,7 @@ V2 is a **separate app** from V1 (the repository root). It lives in `v2/`, has i
 - **Implementation plan and status:** [docs/PLAN.md](docs/PLAN.md)
 - **Architecture:** [ARCHITECTURE](docs/ARCHITECTURE.md) · [UX model](docs/UX-MODEL.md) · [Decision model](docs/DECISION-MODEL.md) · [UX policy](docs/UX-POLICY.md) · [Design system](docs/DESIGN-SYSTEM.md)
 - **Benchmark report:** [docs/BENCHMARK.md](docs/BENCHMARK.md)
+- **Knowledge review copy:** [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md)
 
 ---
 
@@ -30,63 +31,66 @@ V2 is a **separate app** from V1 (the repository root). It lives in `v2/`, has i
 1. [Status](#status)
 2. [Quick start](#quick-start)
 3. [Configuration](#configuration)
-4. [Architecture](#architecture)
-5. [Core contracts](#core-contracts)
-6. [The UX state](#the-ux-state)
-7. [Decision-model layer](#decision-model-layer)
-8. [UX Policy](#ux-policy)
-9. [UX Analyze](#ux-analyze)
-10. [Layout Brainstorm](#layout-brainstorm)
-11. [UX Evaluate](#ux-evaluate)
-12. [UI Copy](#ui-copy)
-13. [Feedback Summary](#feedback-summary)
-14. [Design System Review](#design-system-review)
-15. [Knowledge browser](#knowledge-browser)
-16. [Benchmark](#benchmark)
-17. [Design System Intelligence](#design-system-intelligence)
-18. [Knowledge base](#knowledge-base)
-19. [API reference](#api-reference)
-20. [User interface](#user-interface)
-21. [Testing](#testing)
-22. [Deployment](#deployment)
-23. [Project structure](#project-structure)
-24. [Design decisions](#design-decisions)
-25. [Known limitations](#known-limitations)
-26. [Roadmap](#roadmap)
+4. [A tour of the app](#a-tour-of-the-app)
+5. [Architecture](#architecture)
+6. [Core contracts](#core-contracts)
+7. [The UX state](#the-ux-state)
+8. [Decision-model layer](#decision-model-layer)
+9. [UX Policy](#ux-policy)
+10. [UX Analyze](#ux-analyze)
+11. [Layout Brainstorm](#layout-brainstorm)
+12. [Layout previews](#layout-previews)
+13. [UX Evaluate](#ux-evaluate)
+14. [UI Copy](#ui-copy)
+15. [Feedback Summary](#feedback-summary)
+16. [Design System Review](#design-system-review)
+17. [Knowledge browser](#knowledge-browser)
+18. [Benchmark](#benchmark)
+19. [Design System Intelligence](#design-system-intelligence)
+20. [Knowledge base](#knowledge-base)
+21. [API reference](#api-reference)
+22. [User interface](#user-interface)
+23. [Testing](#testing)
+24. [Deployment](#deployment)
+25. [Project structure](#project-structure)
+26. [Design decisions](#design-decisions)
+27. [Known limitations](#known-limitations)
+28. [Roadmap](#roadmap)
 
 ---
 
 ## Status
 
-V2 was built in ten milestones that follow the PRD's sprint plan. **All ten are complete** on the `v2` branch, apart from the production deploy (run `npm run deploy` yourself; see [Deployment](#deployment)). Milestone 5's knowledge is awaiting designer review.
+V2 was built in ten milestones that follow the PRD's sprint plan, then given an interface pass and real layout previews. **Everything below is complete** on the `v2` branch, apart from the production deploy (run `npm run deploy` yourself; see [Deployment](#deployment)). The knowledge base is awaiting designer review.
 
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Contracts: Zod schemas for every intermediate representation, app scaffold, Worker config | ✅ Done |
 | 2 | Decision infrastructure: `DecisionProvider`, Jev / LLM / mock adapters, question registry, confidence policy, quota | ✅ Done |
 | 3 | Design System Intelligence: capability vocabulary, normalizer, capability mapping, gap detection, registry APIs | ✅ Done |
-| 4 | UX Policy: rule engine, policy engine, pattern and component resolvers, 43 rules, 8 patterns, expense-dashboard golden test | ✅ Done |
+| 4 | UX Policy: rule engine, policy engine, pattern and component resolvers, expense-dashboard golden test | ✅ Done |
 | 5 | Knowledge base: 50 rules, 14 patterns, 35 questions, readable review document, second golden scenario | ✅ Done (awaiting designer review) |
-| 6 | UX Analyze screen: state extraction and review, decision cards, Decision Inspector, overrides, gap resolution, session trace | ✅ Done |
+| 6 | UX Analyze screen: state extraction and review, decisions, Decision Inspector, overrides, gap resolution, session trace | ✅ Done |
 | 7 | Decision-guided Layout Brainstorm: constrained directions, gap placeholders, refusal when blocked, deterministic checks | ✅ Done |
 | 8 | UX Evaluation + Compare: 15 atomic questions, deterministic checks, 12 category scores, one batched request, `/evaluate` | ✅ Done |
 | 9 | UI Copy, Feedback Summary, Design System Review and the Knowledge browser, on the shared layers | ✅ Done |
 | 10 | Benchmark harness (LLM-only vs LLM + design system vs decision-guided), architecture docs, deploy-ready build | ✅ Done (deploy: owner action) |
+| 11 | Interface pass: one step at a time in Analyze, a single demo banner, icons, folded detail on every screen | ✅ Done |
+| 12 | Layout previews: region placement, a component kit, realistic screens with states, devices and a full-size viewer | ✅ Done |
 
 **What works today:**
-- **UX Analyze** (`/analyze`): brief → reviewable UX state → decisions you can inspect, accept or override → patterns, components and design-system gaps → **layout directions** built only from your design system → **evaluation and comparison** across 12 UX categories, with an exportable trace.
+- **Home** (`/`): type what you're designing and start an analysis straight away.
+- **UX Analyze** (`/analyze`), in four steps: the **problem** (a reviewable UX state) → **decisions** you can inspect, accept or override, with patterns, components and design-system gaps → **layout directions**, drawn as realistic product screens built only from your design system → **evaluation**, led by which direction wins and why. Every session can be exported as a trace.
 - **UX Evaluate** (`/evaluate`): describe a UI or spec (up to three, to compare) and score it against a saved analysis.
 - **UI Copy** (`/copy`): microcopy for an analysis's actions and states. Policy decides what each action needs; strings are linted against guidelines.
 - **Feedback Summary** (`/feedback`): raw notes → issues with verified quotes → judged → rule-backed, prioritised changes.
-- **Design System Review** (`/design-system`): import, normalization report, capability matrix, mapping review, coverage. Choose which system analyses use.
+- **Design System** (`/design-system`): import, coverage, capability matrix, mapping review, normalization report. Choose which system analyses use.
 - **Knowledge** (`/knowledge`): browse and search every rule, pattern, question, capability and guideline.
+- **Settings** (`/settings`): your own LLM key and your own Cloudflare account for Jev.
 - The full pipeline as JSON APIs (`/api/ux/state`, `/api/ux/decide`, `/api/ux/analyze`, `/api/ux/layouts`, `/api/ux/evaluate`, `/api/ux/copy`, `/api/ux/feedback`).
-- The Settings screen.
-- 252 passing tests.
+- **260 passing tests** in 18 suites.
 - `npm run benchmark`: the PRD §40 three-system comparison, written to [docs/BENCHMARK.md](docs/BENCHMARK.md).
 - A designer-readable copy of all UX knowledge: [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md).
-
-Every screen in the header is built.
 
 ---
 
@@ -119,7 +123,11 @@ V2 runs with **no configuration at all**. With nothing set up:
 - Decision questions are answered by a keyword-based mock.
 - LLM steps return canned demo data.
 
-Every fallback is labelled in API responses, so demo output is never mistaken for real judgment.
+Every fallback is labelled, in API responses and on screen (one *Demo mode* banner per page), so demo output is never mistaken for real judgment.
+
+**First run, in a minute:** open http://localhost:3002, pick the *Expense review dashboard* example, press **Start analysis**, then **Make UX decisions**, **Next: layouts** and **Brainstorm layouts**. Click any layout card to open its full-size preview.
+
+> **Local development note.** The first `next dev` start can take a few minutes while OpenNext opens the remote Workers AI connection (`Establishing remote connection…`), and the first page load compiles for up to a minute. Later loads are fast.
 
 ---
 
@@ -165,6 +173,28 @@ Configured in [wrangler.jsonc](wrangler.jsonc):
 | `ASSETS` | Static assets | OpenNext static output |
 
 `next.config.ts` calls `initOpenNextCloudflareForDev()`, so `next dev` gets these bindings too. **KV is simulated locally**, but **Workers AI always runs remotely**, so local development makes real, very small, billed Jev calls. You need `npx wrangler login` once.
+
+---
+
+## A tour of the app
+
+The interface is built to be scanned, not read. Each screen leads with the answer, keeps the reasoning one click away, and shows demo data plainly.
+
+| Screen | What you see first | One click away |
+|---|---|---|
+| **Home** | "What are you designing?" with two examples, the six-step pipeline (each step labelled with who owns it: LLM, UX rules, design system, evaluator, you), and the tools grouped into *Main flow* and *Tools* | — |
+| **UX Analyze · Problem** | The product, one line of summary, and chips: role, device, frequency, expertise, audience, accessibility level, task and action counts. Assumptions to confirm | *Edit details* (the full state and hard constraints), *JSON* |
+| **UX Analyze · Decisions** | Counts by confidence (needs review / uncertain / confident). Decisions as rows: icon, category, choice, status. The ones *worth a look* come first; confident ones can be accepted together | Each row's reasons and source; **Change** opens the Decision Inspector |
+| **UX Analyze · Layouts** | 2–3 directions, each a realistic screen of the product with one score | The full-size viewer: desktop or phone, empty / loading / error / confirm states, region outlines |
+| **UX Analyze · Evaluate** | "*Task first and Exception first lead with 93. Focus first scores 90, mostly on interaction quality (56).*" Then only the categories where directions differ, as bars | The full table, top issues per direction, full reports |
+| **UX Evaluate** | Your solution's score and its issues | Categories that score well, checks in code |
+| **UI Copy** | "✓ Meets every copy guideline", then each action's strings; click one to copy it | What each action needs, alternatives, lint details |
+| **Feedback Summary** | Counts per priority, then each issue with *what to change* | Its quotes, why it got that priority, the judgments behind it |
+| **Design System** | Components, capabilities covered, mapped names, findings | The capability matrix, every mapping |
+| **Knowledge** | Rules as colour-coded rows: WHEN, REQUIRE, AVOID, RECOMMEND, BECAUSE, SOURCE | The id and full detail |
+| **Settings** | Two cards with status: *Language model* and *Decision model (Jev)* | — |
+
+**Shared interface pieces** live in [src/components/ui/](src/components/ui/): `PageHeader` (icon, title, one line), `Stepper`, `StatusDot` (confidence never shown by colour alone), `Disclosure` (a one-line summary that expands), `ModeBanner` + `DemoTag` (one notice per page about demo data, with plain-language reasons under *Why*), and `EmptyState` / `NeedsAnalysis`. Provider errors are translated before they're shown ([notices.ts](src/lib/client/notices.ts)): *"Jev failed (2021: Insufficient AI Gateway credits)"* becomes *"Jev couldn't run: the Cloudflare account has no AI credits."*
 
 ---
 
@@ -240,7 +270,7 @@ All schemas are in [src/lib/schemas/](src/lib/schemas/) and re-exported from `@/
 | `DesignSystemGap` | `design-system-gap.ts` | Capability resolutions and gaps: kind, severity, affected decisions, suggested resolutions, status, recorded resolution |
 | Import format + report | `design-system-import.ts` | Permissive Phase 1 import JSON, normalization report, pending mappings |
 | `UXEvaluation` | `ux-evaluation.ts` | 12 evaluation categories, deterministic checks, per-category scores with evidence, issues tied to their source; evaluation subjects and the `EvaluationRun` trace record |
-| `Generation` | `generation.ts` | Layout variants. `buildGenerationSchema()` / `buildVariantSchema()` narrow pattern, component, rule and gap ids per request |
+| `Generation` | `generation.ts` | Layout variants and their regions, each with an optional `placement` (top, main, side-start, side-end, bottom, overlay). `buildGenerationSchema()` / `buildVariantSchema()` narrow pattern, component, rule and gap ids per request |
 | `KnowledgeVersions` | `versions.ts` | Versions of everything a result depends on (§30) |
 
 ### Decision slots
@@ -487,6 +517,8 @@ With real Jev confidences (e.g. 0.97 / 0.91) the data-table decision lands aroun
 
 The first designer-facing screen. It follows the PRD §46 journey, and **the designer reviews the state before any decision-model request is spent**.
 
+The screen shows **one step at a time** behind a sticky stepper: **Problem · Decisions · Layouts · Evaluate**. Each step shows a ✓ and a short result when done ("10 decisions", "3 directions"); steps whose input doesn't exist yet are locked. Opening a saved analysis lands on the furthest step it reached, and each step ends with a button to the next. A brief typed on Home is handed over in `sessionStorage` and starts the analysis on arrival.
+
 ```text
 1. Brief ──► /api/ux/state ──► 2. Review the UX state ──► /api/ux/decide ──► 3. Decisions
                                (edit constraints, confirm        │              (accept · inspect · override)
@@ -510,23 +542,22 @@ The output is validated against `uxStateSchema`, and the designer's own words ar
 
 ### 2. State review
 
-The state is summarized: product, users, goal, tasks, data and actions.
-- **Hard constraints** are editable in place, because policy reads them directly as facts. Switching the device to *mobile*, for example, triggers the small-screen vetoes.
-- **Assumptions** can be confirmed one by one.
-- **Edit as JSON** opens the full state, validated before it's used.
+The state opens as a **summary**: the product, a one-line description, and chips for the role, device, frequency, expertise, audience, accessibility level and the number of tasks and actions. Its source is labelled (*Demo example*, *Edited by you*, or the model that described it).
+- **Assumptions to confirm** stay visible, each with *That's right*.
+- **Edit details** opens the full state: product, users, goal, tasks, data and actions, plus the **hard constraints**, which are editable in place because policy reads them directly as facts. Switching the device to *mobile*, for example, triggers the small-screen vetoes.
+- **JSON** opens the full state as JSON, validated before it's used.
 
 Any edit is recorded as `state-edited` and clears derived decisions, so nothing stale survives.
 
 ### 3. Decisions
 
-One card per decision (PRD §47) shows:
-- the choice;
-- confidence as a percentage and a band: *Confident*, *Uncertain* or *Needs review*;
-- **who decided it**: *Determined by UX rules*, *Decision-model judgment*, *Designer decision* or *Default*;
-- the top reasons and any ruled-out options;
-- **Accept** and **Inspect / change**.
+The step opens with counts by confidence band (dots plus words, never colour alone), how many decisions are accepted or overridden, and who judged them (Jev, your LLM, or demo judgments).
 
-A banner names the decision provider (Jev, your LLM, or demo judgments), repeats the fallback notices, and shows policy warnings such as an override that contradicts a critical rule.
+Decisions are **rows**, in two groups (PRD §47):
+- **Worth a look**: decisions that are *uncertain* or *need review*, most doubtful first.
+- **Confident**: the rest, with **Accept all** for the ones not yet accepted.
+
+Each row shows an icon for the decision type, the category, the choice and its status, with **Accept** and **Change**. Clicking a row reveals **who decided it** (*Determined by UX rules*, *Decision-model judgment*, *Designer decision* or *Default*), the confidence percentage, the reasons, and any ruled-out options. Policy warnings, such as an override that contradicts a critical rule, appear above the list.
 
 ### 4. Decision Inspector
 
@@ -552,6 +583,8 @@ Three panels:
 - **Gaps:** each with its behavior (blocks generation / net-new component needed / warning). Generation-blocked state is announced.
 
 Each open gap can be **resolved** (accept the risk, extend or add a component) with a recorded reason, or reopened later. Settlements go into the pipeline (`gapSettlements`), so an accepted critical gap stops blocking.
+
+Patterns show their fit as bars, components are chips (hover for what each covers), and a design system with no gaps says so in one line: *"No gaps. Your design system covers everything."*
 
 Below the panels, a collapsible table lists **all 35 questions and their raw answers**.
 
@@ -615,6 +648,8 @@ policy outcome ──► blocked? ──yes──► refused (409), naming the g
 | Distinctness | Unique ids and a different strategy per direction |
 | Empty lists | With a vocabulary, an empty list means *nothing* is allowed, not anything |
 
+Every region also gets a **placement**: `top` (full width above the content: page actions, search, filters, the bulk bar), `main` (the primary column), `side-start` / `side-end` (a column beside it: navigation, a list, a detail panel), `bottom` (a footer or sticky action bar) or `overlay` (dialogs and toasts). Placement is how directions differ visually, so the prompt asks the model to use it to express each strategy. It's optional in the schema, so runs saved before it existed still load.
+
 A failed validation is fed back to the model for one more attempt.
 - **The prompt lists every decision** with its confidence, top reason and **ruled-out options**, so the model can't reintroduce a vetoed choice.
 - **Designer steering:** an optional instruction (e.g. *"make one direction work one-handed on a phone"*) is passed through, within the same rules.
@@ -630,6 +665,7 @@ The server **re-runs policy itself** from the session's state, results, override
 - **Regions** come from what each selected component serves: overview, navigation or progress, search and filters, the primary task (named after it), bulk actions, detail, actions, feedback and confirmation. A component appears in every region it serves, described by what it does there. For example, Button applies filters in one region and confirms a rejection in another.
 - **Gap placeholders** go where their capability would have been, labelled e.g. *"Net-new component required: Row selection (missing select-all, …)"*.
 - **The first work component** carries the data states policy requires (loading, empty, error…).
+- **Placement** follows the region's role: search, filters, bulk and page actions on top; the primary task in the main column; a detail view at the side (or in an overlay when the decision is a modal); dialogs and toasts floating, while an inline message stays in the page. A strategy can rearrange this: *Focus first* puts the open item in the main column and moves the list beside it.
 - **Strategies** apply only when the outcome has the material for them:
 
 | Strategy | Applies when | Leads with |
@@ -662,13 +698,60 @@ Full UX evaluation scores come from [UX Evaluate](#ux-evaluate).
 
 ### On screen
 
-Below the patterns, components and gaps panels:
-- **Each direction is a card** with a top-to-bottom region wireframe. Component chips show name, purpose and states; gap placeholders are dashed amber chips.
-- **Why this direction:** rationale, advantages, trade-offs, supporting decisions, rule codes, and phone and desktop notes.
-- **Check notes:** "Doesn't show…" and "Leaves out…", where they apply.
-- **Header line:** the source (LLM model or draft), time and design-system version. It warns when **the decisions have changed since generation** (`layoutsStale`).
-- **Run history:** the last 5 runs are kept in the session, with a picker for earlier ones. Editing the state clears them.
+The **Layouts** step of UX Analyze:
+- **Each direction is a card** with its title, summary and one number: its evaluation score once there is one, otherwise the confidence of the decisions it builds on.
+- **The card shows the direction as a product screen** (see [Layout previews](#layout-previews)). Click it to open the full-size viewer.
+- **Regions and components** and **Why this direction** (rationale, advantages, trade-offs, supporting decisions, rule codes, phone and desktop notes) are folded away. Check notes, "Doesn't show…" and "Leaves out…", appear where they apply.
+- **Header line:** the source (LLM model or *Drafted without an LLM*), time and design-system version. It warns when **the decisions have changed since generation** (`layoutsStale`).
+- **Steering:** an optional instruction for the LLM. **Run history:** the last 5 runs are kept, with a picker for earlier ones. Editing the state clears them.
 - **When blocked**, the form is replaced by an explanation of what to resolve.
+
+---
+
+## Layout previews
+
+[src/components/preview/](src/components/preview/) · [src/lib/ux/preview/sample.ts](src/lib/ux/preview/sample.ts) · [src/lib/ux/layouts/placement.ts](src/lib/ux/layouts/placement.ts)
+
+A layout direction is a list of regions, each holding design-system components. The preview draws it as **a screen of the product**, so a designer sees a layout, not a diagram.
+
+```text
+LayoutVariant ──► placeRegions(): placement (stored, or inferred for older runs) + role per region
+                        │
+                        ▼
+      LayoutPreview: app header, title row, top regions, [side-start | main | side-end], bottom, overlays
+                        │         each region drawn by its role with the component kit
+                        ▼
+      sample content from the UX state (+ the latest UI Copy run) ──► ScaledFrame (fit to card or viewer)
+```
+
+**Roles.** Each region is drawn by what it holds ([regions.tsx](src/components/preview/regions.tsx)), matched on normalized component names so imported systems work too:
+
+| Role | Drawn as |
+|---|---|
+| toolbar | Search field, filters for the categorical columns, *More filters*, sort. A "needs attention" region adds preset chips with counts |
+| table | Column headers from the state's data attributes, rows with avatars, amounts, status badges and policy flags; a checkbox column when a region selects rows; pagination when the region has it. In a side column or on a phone it becomes a compact list |
+| bulk | The selection bar: "3 selected", the item actions, *Clear selection* |
+| detail | The open item: status, amount, person, fields, line items that add up to the amount, a receipt when the tasks mention one, and the item actions. In the main column it gets *2 of 42* next/previous |
+| form | Plan or option cards (when the region also has a list) and fields that fit the problem: email and password for sign-up, address for delivery, card for payment, promo code |
+| stepper, tabs, cards, inline | Step indicator from the tasks, tabs, stat tiles and a chart, an info or error message |
+| actions | Page actions (export, create) in the title row; *Back / Continue* at the bottom of forms |
+| overlay | A toast ("Approved 3 expense reports", with *Undo* when the region provides it) and a confirmation dialog with a reason field when the action's description asks for one |
+
+Gap placeholders are drawn where the missing component would go, as dashed amber boxes: *"Not in your design system: Row selection"*.
+
+**Sample content.** [sample.ts](src/lib/ux/preview/sample.ts) turns the UX state into believable content, deterministically, so previews never shuffle:
+- **Columns** from `data.attributes`, typed by name: person, money (small amounts for "per serving"), date, status, flag, category, count, id.
+- **Rows** from fixed pools: names, amounts, dates, statuses, policy flags. A "needs attention" preset keeps only the flagged rows, and every count on screen (chips, subtitle, pager) agrees.
+- **Actions** from `state.actions`: the first non-destructive one is primary, destructive ones (by the UI Copy risk judgment, or by name) are danger buttons. Export-like actions go in the title row; the rest act on items.
+- **Words** come from the latest **UI Copy** run when there is one: button labels, dialog title, body and buttons, toast, empty and error states. `{count}` in copy templates shows as 3.
+
+**States and devices.** The viewer offers only the states the direction needs: *With data*, plus *Empty*, *Loading* and *Error* when a component carries them, and *Confirm dialog* when there's a dialog. Desktop is 1280×820; phone is 390×844, with a status bar, a stacked layout, compact lists and a bottom bar for forms. Cards default to phone frames when the problem's device is mobile.
+
+**The viewer** ([PreviewDialog.tsx](src/components/preview/PreviewDialog.tsx)): device and state switches, *Show regions* (numbered outlines), a region list that highlights each region on hover or focus with its placement, and ← / → between directions. Escape closes it.
+
+**Stand-in components.** The kit ([kit.tsx](src/components/preview/kit.tsx)) is a neutral, always-light product style. It stands in for the design system's components, and the viewer says so: an imported design system provides names and tokens, not component code.
+
+**Older runs.** Runs saved before placement existed are placed by [resolvePlacement()](src/lib/ux/layouts/placement.ts), a best guess from region names and components, and a few preview rules fix the common cases (an open item in the main column pushes the list beside it; forms end with their actions).
 
 ---
 
@@ -764,12 +847,12 @@ It also sets the category weights and the scoring constants. Both files are vali
 
 ### Results on screen
 
-- **On `/analyze`:**
-  - each direction card shows its score and top two issues;
-  - **Compare** is a table with every category for every direction, the best in each row starred, plus counts of critical and high issues;
-  - **Full reports** has category bars (hover for the evidence), every issue with its source, and every check.
-- **On `/evaluate`:** choose the analysis to judge against, then describe up to three solutions. Evaluating one gives a report; evaluating several adds a comparison.
-- **In both places:** the provider and evaluator version, the fallback notices, a warning when the decisions have changed since the evaluation, and a picker for the last 5 runs.
+- **On `/analyze`** (the **Evaluate** step):
+  - a **summary leads with the answer**: who leads and with what score, then what holds the others back, e.g. *"Focus first scores 90, mostly on interaction quality (56)"*;
+  - **only the categories where directions differ** are shown, as bars per direction; ties fold into *"11 categories score the same · full table"*, which opens the complete table with the best in each row starred;
+  - **top issues** per direction, and **full reports** (category bars with evidence on hover, every issue with its source, every check) folded below.
+- **On `/evaluate`:** choose the analysis to judge against (its decisions are listed as chips), then describe up to three solutions. Each report shows the score and **issues first**, then *Needs work* (categories under 85), with all 12 categories and the checks in code folded. Several solutions get the same winner-first summary.
+- **In both places:** who judged it, a warning when the decisions have changed since the evaluation, and a picker for the last 5 runs. Demo judgments and fallbacks are explained once, in the page's banner.
 
 With the mock on the expense dashboard: *Task first* 93, *Exception first* 93, *Focus first* 90. Focus first's own trade-off, "slower when scanning many items", lowers its interaction score. A described *"card inbox… drag a card… red and green dots… rejecting immediately deletes"* scores 59. It gets critical issues for drag-only interaction and an unprotected destructive action, plus colour-only status and missing states.
 
@@ -836,9 +919,10 @@ Without an LLM, [draft.ts](src/lib/ux/copy/draft.ts) fills the slots from templa
 | VERB_OBJECT_BUTTONS, STATE_THE_CONSEQUENCE, ERRORS_EXPLAIN_AND_FIX, MONEY_EXPLICIT, EMPTY_STATES_GUIDE | warning | Guidance for the writer |
 
 **On screen:**
-- each action is a card with its risk flags (hover a flag for the decision-model probability behind it), the interaction, the requirements, and every string with its character count, alternatives and lint results;
+- a status line first: *"Meets every copy guideline"*, or the error and warning counts;
+- each action is a card with only the risk flags that apply (hover one for the decision-model probability behind it), the interaction, and every string with its character count, alternatives and lint results. *What it needs* (the requirements) is folded;
 - click a string to copy it; download all strings as JSON;
-- the last 5 runs are kept in the session.
+- the last 5 runs are kept in the session, and the latest run's words are used in the [layout previews](#layout-previews).
 
 With the mock on the expense dashboard, *Reject* is judged destructive, irreversible and affecting others. Policy gives it the decided confirmation dialog:
 - title: *"Reject {count} expense reports?"*
@@ -879,6 +963,7 @@ raw feedback ──► clustering: LLM (every quote must appear in the input) or
   The reason is shown in words.
 - **Context:** optionally read the feedback against a saved analysis (product, users, primary task).
 - **Storage:** the last 10 summaries are kept in the browser (`design-companion-v2:feedback-runs`).
+- **On screen:** counts per priority first; each issue shows its priority, kind and severity, and *what to change*. Its quotes, *Why P1* and the judgments behind it are folded.
 
 **Sample notes, with the mock:**
 
@@ -903,9 +988,9 @@ The screen for [Design System Intelligence](#design-system-intelligence) (PRD §
 |---|---|
 | Your design systems | The bundled default plus up to 5 imported systems saved in this browser. **Use for analyses** makes one *active*. Analyze, layouts, evaluation and copy then send it with every request (`designSystem`), and every result records the system and version it used |
 | Import (JSON) | Paste, upload a file, or **Try the Acme example** ([knowledge/design-systems/acme-example.json](knowledge/design-systems/acme-example.json), the PRD §21f system) |
-| Summary | Components, capabilities covered directly, tokens per tier, and normalization counts (mapped, ambiguous, unknown) |
+| Summary | Four tiles: components, capabilities covered directly (with a bar), mapped names (with how many are unclear), findings. Token tiers below |
 | Mappings to review | Inferred claims under 85% confidence. Answer *Yes* or *No* and **Record**, which calls `POST /api/design-system/review` and produces a new **patch version**. Or **Ask the decision model** about all of them in one request (`/map`) |
-| Capability matrix | All 50 capabilities by category, with who provides each and how we know (declared, inferred, decision model, designer; partial claims marked). Uncovered capabilities are struck through |
+| Capability matrix | All 50 capabilities by category, each category with its coverage (e.g. *Data · 11/15*), with who provides each and how we know (declared, inferred, decision model, designer; partial claims marked). Uncovered capabilities are struck through |
 | Normalization report | Findings, plus every mapping |
 | Check against an analysis | Resolves a saved analysis's requirements against this system (`/gaps`) and shows what's met, the gaps and whether generation would be blocked |
 
@@ -917,7 +1002,7 @@ The screen for [Design System Intelligence](#design-system-intelligence) (PRD §
 
 `/knowledge` renders everything in `knowledge/` at build time:
 - **content:** UX rules in the §30 DSL, patterns, analysis and evaluation questions, capabilities and recipes, copy guidelines and risk questions, feedback rules and issue questions;
-- **layout:** tabs, counts, a search across ids, titles, tags and bodies, and expandable entries;
+- **layout:** tabs with counts, a search across ids, titles, tags and bodies, and expandable entries. Collapsed entries show their effect (REQUIRE, AVOID, RECOMMEND) as a coloured tag; expanded, each `KEYWORD  value` line of the DSL is a labelled row ([KnowledgeBody.tsx](src/components/knowledge/KnowledgeBody.tsx)), with WHEN in blue, REQUIRE in green, AVOID in red and RECOMMEND in purple;
 - **review copy:** the same sections are appended to [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) for review.
 
 ---
@@ -1318,8 +1403,10 @@ Layout Brainstorm (PRD §23). It never calls the decision model:
   "id": "…", "generatedAt": "2026-10-06T14:19:00.771Z",
   "source": "llm" | "draft", "model": "anthropic:claude-sonnet-5" | "draft",
   "notices": [], "basedOn": [ { "decision": "dataPresentation", "choice": "data-table" } ],
-  "designSystem": { "id": "default", "version": "1.0.0" }, "prompts": "1.1.0",
-  "output": { "variants": [ { "id": "task-first", "title": "Task first", "regions": [ … ], … } ], "assumptions": [ … ] },
+  "designSystem": { "id": "default", "version": "1.0.0" }, "prompts": "1.3.0",
+  "output": { "variants": [ { "id": "task-first", "title": "Task first",
+      "regions": [ { "name": "Search and filters", "purpose": "…", "placement": "top", "components": [ … ] }, … ], … } ],
+    "assumptions": [ … ] },
   "checks": [ { "variantId": "task-first", "confidence": 0.84, "band": "uncertain",
                 "uncoveredDecisions": [], "unusedComponents": [], "gapPlaceholders": [] } ]
 }
@@ -1518,26 +1605,28 @@ Resolves capability requirements against a design system (the default if omitted
 
 ## User interface
 
-| Route | Status | What it is |
-|---|---|---|
-| `/` | ✅ | Home: positioning, the six-step pipeline (Understand → Decide → Constrain → Generate → Validate → Direct), entry cards |
-| `/settings` | ✅ | LLM provider key and model override; **Decision model (Jev)** section with your own Cloudflare account and today's remaining shared quota |
-| Header | ✅ | V2 badge, primary nav, **Open V1** link, provider status pill (Live / Demo data) |
-| `/analyze` | ✅ | **UX Analyze**: brief, state review, decision cards, Decision Inspector, overrides, patterns / components / gaps, **layout directions** with evaluation and comparison, questions table, session picker and trace export (see [UX Analyze](#ux-analyze) and [Layout Brainstorm](#layout-brainstorm)) |
-| `/evaluate` | ✅ | **UX Evaluate**: describe 1–3 UIs or specs, judge them against a saved analysis, see reports and a comparison (see [UX Evaluate](#ux-evaluate)) |
-| `/copy` | ✅ | **UI Copy** (see [UI Copy](#ui-copy)) |
-| `/feedback` | ✅ | **Feedback Summary** (see [Feedback Summary](#feedback-summary)) |
-| `/design-system` | ✅ | **Design System Review** (see [Design System Review](#design-system-review)) |
-| `/knowledge` | ✅ | **Knowledge browser** (see [Knowledge browser](#knowledge-browser)) |
+| Route | What it is |
+|---|---|
+| `/` | **Home**: "What are you designing?" (starts an analysis), the six-step pipeline with owners, *Main flow* and *Tools* |
+| `/analyze` | **UX Analyze** in four steps: Problem, Decisions, Layouts (with [layout previews](#layout-previews)), Evaluate. Session picker, trace export, delete |
+| `/evaluate` | **UX Evaluate**: describe 1–3 UIs or specs, judge them against a saved analysis |
+| `/copy` | **UI Copy** |
+| `/feedback` | **Feedback Summary** |
+| `/design-system` | **Design System**: import, review, coverage, choose the active system |
+| `/knowledge` | **Knowledge browser** |
+| `/settings` | **Settings**: *Language model* (provider, key, model override) and *Decision model (Jev)* (your Cloudflare account, or today's shared quota), each with a status badge |
+| Header | V2 badge, primary nav, **Open V1** link, provider status pill (*Live · Anthropic* / *Demo data*) |
 
-Styling uses Tailwind CSS v4 with Geist fonts, light and dark, consistent with V1.
+Screens that work on a saved analysis show an empty state with **Start an analysis** when this browser has none. Analyses, imported design systems, feedback runs and settings are stored in this browser only.
+
+**Styling.** Tailwind CSS v4, the Geist font, light and dark themes, and [lucide](https://lucide.dev) icons. Three text levels (title, body, meta; [format.ts](src/lib/client/format.ts)) keep sentences out of small grey type. Layout previews always render light, like a screenshot of the product.
 
 ---
 
 ## Testing
 
 ```bash
-npm test     # 17 suites, 252 tests
+npm test     # 18 suites, 260 tests
 ```
 
 | Suite | Covers |
@@ -1552,11 +1641,12 @@ npm test     # 17 suites, 252 tests
 | `tests/ux/policy.test.ts` | The expense-dashboard **golden test** (5–10 decisions, expected choices, Inspector-ready explanations, the veto, the review flag, patterns, components, no gaps, critical requirement priority, determinism); overrides (record, rules kept, requirements recomputed, warnings); the §21f example through the full pipeline; and the §13 guarantees: visual rules can't outvote accessibility, the design-system tier breaks ties but not clear preferences, priors decide alone when no rule applies |
 | `tests/ux/subscription.test.ts` | **Second golden scenario**: mobile-first subscription sign-up and checkout. Steps with progress (multi-step, stepper, wizard), split view vetoed on the phone, no detail view without a list, the wizard vs short-auth conflict surfaced as uncertain, persistent inline errors, checkout-family patterns, no gaps |
 | `tests/ux/analyze.test.ts` | State extraction (the describe-don't-judge prompt, labelled demo states, the designer's brief preserved); `analyzeState` reusing results, rejecting unknown questions, applying gap settlements; the session trace (event log, schema-valid round trip, acceptances tied to choices, state edits clearing derived data) |
-| `tests/ux/layouts.test.ts` | Layout Brainstorm: the draft composer's directions for both golden scenarios (distinct leads, schema-valid, every component used, every decision shown, data states carried); refusal while Acme is blocked; after the undo override, every net-new gap placed in every direction and only Acme's components used; the LLM path held to the per-request schema (invented components and hidden gaps rejected, vetoes and steering in the prompt); direction checks; runs in the session trace, staleness, and loading older sessions |
+| `tests/ux/layouts.test.ts` | Layout Brainstorm: the draft composer's directions for both golden scenarios (distinct leads, schema-valid, every component used, every decision shown, data states carried); every region placed, with strategies changing the arrangement (Focus first's open item in the main column, an inline message kept in the page); refusal while Acme is blocked; after the undo override, every net-new gap placed in every direction and only Acme's components used; the LLM path held to the per-request schema (invented components and hidden gaps rejected, vetoes and steering in the prompt); direction checks; runs in the session trace, staleness, and loading older sessions |
 | `tests/ux/evaluate.test.ts` | UX Evaluate: the question set covers all 12 categories; one batched request with a scoped copy of every question per solution; the mock judging each solution on its own text; schema-valid evaluations of the draft directions with every check passing; a thin direction flagged with check and rule sources; the critical-override caps; net-new gap checks against Acme; a described UI judged by questions only (drag-only, unprotected delete, missing states); the scoring arithmetic; runs in the session trace |
 | `tests/ux/copy.test.ts` | UI Copy: one batched risk request; Reject gets the decided confirmation dialog with `{count}` and "can't be undone"; a designer override to undo changes the slots; required-state slots; money flagged for a paid subscription; drafts pass every hard guideline for both scenarios; the lint catches vague confirms, missing verbs, "No", "Are you sure", "Oops", missing counts and long strings (alternatives too); the LLM path's schema rejects "Yes" and missing slots; the session trace |
 | `tests/ux/feedback.test.ts` | Feedback Summary: quote verification (verbatim, normalised, "…"-shortened; invented quotes rejected); draft clustering into fragments and kinds; one batched request; "can't find export, every day" → FB_SURFACE_FREQUENT, data loss → FB_ADD_RECOVERY at P0, confusion → FB_PLAIN_LANGUAGE; reading against an analysis; prioritisation; the LLM path |
 | `tests/benchmark.test.ts` | Benchmark harness with a fake LLM: all three arms on the same brief (A invents components → 50% validity; B and C 100%; explainability 0 / 0 / 1; states coverage; protection failures; decision stability); without an LLM only C runs and the report says so; failed runs counted as invalid output; repeatability metrics |
+| `tests/ux/preview.test.ts` | Layout previews: column kinds from attribute names; deterministic rows; line items that add up; action tones; the expense directions rendered server-side with their own content (rows, bulk bar, item actions, line items, preset chips, prev/next); every state the direction needs (empty, error, the confirm dialog with `{count}` filled); the sign-up wizard on a phone (step, plan options, fields, Continue); runs saved before placement still rendering |
 | `tests/ux/knowledge-doc.test.ts` | DSL rendering of rules (including vetoes as RULE OUT) and that `docs/KNOWLEDGE.md` matches `knowledge/` |
 | `tests/design-system/pipeline.test.ts` | Normalizer (names, states, variants, tokens, findings), capability mapping (declared, inferred, decision-model confirmation and rejection, designer review), and the full §21f worked example including override and accepted risk |
 
@@ -1585,6 +1675,15 @@ Milestone 9 was checked the same way:
 - copy for the expense dashboard (0 guideline errors);
 - the sample feedback (6 issues, P0 first);
 - no console errors.
+
+The interface pass and layout previews were checked the same way, with screenshots of every screen and every preview state:
+- Home → *Start analysis* → Analyze, with the brief handed over;
+- all four Analyze steps on a saved analysis, the stepper locking and jumping;
+- the three expense directions on desktop, each state, the confirm dialog, the phone frame;
+- the mobile sign-up wizard as phone screens;
+- Evaluate, Copy, Feedback, Design System, Knowledge and Settings.
+
+These checks caught: counts that disagreed under the "needs attention" preset, line items that didn't match the open item, `{count}` showing in a dialog title, "a expense report", a *Continue* bar on a list screen, clipped table columns, and backdrop blurs that stalled rendering (removed).
 
 The Milestone 7 run surfaced a hydration warning on `<html>`, caused by a browser extension editing its class. It's now suppressed for that element only.
 
@@ -1644,6 +1743,7 @@ v2/
 │   │   ├── knowledge/page.tsx      Knowledge browser
 │   │   ├── settings/page.tsx       Settings (LLM + Jev)
 │   │   ├── layout.tsx              Root layout + header
+│   │   ├── globals.css             Tailwind + Geist
 │   │   └── api/
 │   │       ├── decision-model/{evaluate,quota}/route.ts
 │   │       ├── design-system/{capabilities,default,import,map,gaps,review}/route.ts
@@ -1651,13 +1751,16 @@ v2/
 │   ├── components/
 │   │   ├── AppHeader.tsx
 │   │   ├── CloudflareSettings.tsx
-│   │   ├── analyze/                BriefForm, StateReview, DecisionCard, DecisionInspector, SolutionPanel, LayoutDirections, QuestionsTable
-│   │   ├── evaluate/               EvaluationReport, CompareTable, IssueList
-│   │   └── knowledge/              KnowledgeBrowser
+│   │   ├── home/                   StartAnalysis (brief → Analyze)
+│   │   ├── analyze/                BriefForm, StateReview, DecisionList, DecisionInspector, SolutionPanel, LayoutDirections, QuestionsTable
+│   │   ├── preview/                LayoutPreview, regions (role renderers), kit (stand-in components), ScaledFrame, PreviewDialog
+│   │   ├── evaluate/               EvaluationReport (report, CompareSummary, CompareTable, IssueList, RunMeta)
+│   │   ├── knowledge/              KnowledgeBrowser, KnowledgeBody (DSL rows)
+│   │   └── ui/                     PageHeader, Stepper, StatusDot, Disclosure, ModeBanner, EmptyState
 │   └── lib/
 │       ├── ai/                     LLM dispatch (from V1) + validation retry
 │       ├── api.ts                  Shared request parsing and decision context
-│       ├── client/                 Browser-side API calls (credentials attached) and display formatting
+│       ├── client/                 Browser-side API calls (credentials attached), display formatting, icons, friendly notices
 │       ├── session/                Analysis session trace + localStorage persistence
 │       ├── cloudflare.ts           Worker bindings and client IP
 │       ├── decision-model/         Provider interface, adapters, confidence, quota, fallback chain
@@ -1675,13 +1778,14 @@ v2/
 │       │   ├── pipeline.ts              runPolicy(): the deterministic pipeline (+ gap settlements)
 │       │   ├── analyze.ts               analyzeState(): decision model + policy, shared by the routes
 │       │   ├── state/extract.ts         Brief → UX state (LLM prompt, demo fallback)
-│       │   ├── layouts/                 Layout Brainstorm: generate (prompt, refusal), compose (draft), checks
+│       │   ├── layouts/                 Layout Brainstorm: generate (prompt, refusal), compose (draft), checks, placement
+│       │   ├── preview/sample.ts        Deterministic sample content for layout previews
 │       │   ├── evaluate/                UX Evaluate: batch (one request), checks, evaluate (aggregation)
 │       │   ├── copy/                    UI Copy: plan (risk → interaction → slots), lint, draft, generate
 │       │   ├── feedback/                Feedback Summary: cluster (verified quotes), summarize (judge, rules, priority), storage
 │       │   └── fixtures/                Golden states: expense dashboard, subscription sign-up
 │       ├── benchmark/              Arms A/B/C, metrics, runner + report
-│       └── nav.ts                  Primary navigation
+│       └── nav.ts                  Primary navigation (labels, icons, flow vs tools)
 ├── scripts/
 │   ├── knowledge-doc.ts            npm run knowledge:doc
 │   └── benchmark.ts                npm run benchmark
@@ -1723,6 +1827,11 @@ Path aliases: `@/*` → `src/*`, `@knowledge/*` → `knowledge/*`.
 | **Fail-closed quota, refunds on failure** | The shared binding can't run unmetered, and visitors don't lose requests to outages they didn't cause. |
 | **Thresholds and gap behaviors in `policy.json`** | Behavior is versioned configuration, not prompt text (PRD §15). |
 | **Knowledge validated at module load** | Bad knowledge is a build failure, not a production surprise. |
+| **Lead with the answer, fold the reasoning** | Designers scan. Each screen shows the result first (who wins, what to change, what's uncertain) and keeps evidence one click away, so nothing is hidden and nothing has to be read to get started. |
+| **One demo banner per page** | Fallbacks used to be repeated in every section with raw error text. One banner says what isn't real, in a few words, with the reasons under *Why*. |
+| **Placement in the schema, not inferred by the renderer** | Where a region sits is part of the direction's idea (Focus first's open item takes the main column), so the generator decides it and validation keeps it to six values. Inference only covers older runs. |
+| **Previews draw roles, not components one by one** | A region's components work together (a DataTable, Pagination and Badge make one table), so the preview draws what the region *is*, filled with content from the problem rather than lorem ipsum. |
+| **Deterministic sample content** | The same analysis always previews the same way, so screenshots, reviews and tests are stable. |
 
 ---
 
@@ -1738,7 +1847,10 @@ Path aliases: `@/*` → `src/*`, `@knowledge/*` → `knowledge/*`.
 - **The 50-rule ceiling** (the PRD's 30–50 target) is enforced by a test. Copy has its own guidelines file rather than UX rules.
 - **Mock judgments shape the golden test.** With real Jev answers, confidences and some close calls (layout, status feedback, navigation) may differ.
 - **Only the JSON import exists.** Token files, Storybook, repository and Figma import (§37 phases 2–5) are later work.
-- **The phone-width check stopped at 568px**, Chrome's minimum window width. Narrower phones haven't been checked by eye.
+- **The phone-width check stopped at 568px**, Chrome's minimum window width. Narrower phones haven't been checked by eye, and the redesigned screens have only been checked in the dark theme.
+- **Previews use stand-in components.** They show structure, content and states, not your design system's visual style. Tokens (colours, radius) aren't applied yet.
+- **Preview content is pattern-based.** Columns, rows, fields and line items come from attribute names and keyword pools. They fit list-and-detail and form problems well; unusual domains get generic values.
+- **Placement for older runs is a guess.** Runs saved before placement existed are placed from region names and components; generate again for exact placement.
 - **Draft directions are generic.** Without an LLM, region wording comes from templates and all directions share the same decision basis, so their confidences are equal. With an LLM, directions are problem-specific.
 - **Mock evaluations barely differ.** With the keyword mock, directions built from the same decisions score almost alike; real differences need Jev or an LLM judging them.
 - **Descriptions get no structural checks.** Prose can't be verified like a generated direction, so a described UI is scored by questions and decision-level checks only.
@@ -1756,12 +1868,17 @@ Path aliases: `@/*` → `src/*`, `@knowledge/*` → `knowledge/*`.
 
 ## Roadmap
 
-All ten milestones are built. What remains, outside code:
+Everything in the plan is built. What remains, outside code:
 
 1. **Deploy:** `cd v2 && npm run deploy` (owner action).
 2. **Add Workers AI credits** so Jev answers instead of the fallbacks.
 3. **Review the knowledge:** [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) for rules, patterns, evaluation and copy guidelines, feedback rules and scoring constants. Rules and patterns then become 1.0.0.
 4. **Run the benchmark with a key** and read [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+**Next in code:**
+- apply an imported design system's tokens (colour, radius, type) to the layout previews;
+- a light-theme and narrow-phone pass over the redesigned screens;
+- export a direction to Figma.
 
 **Later (PRD non-MVP):**
 - token, Storybook, repository and Figma import (§37 phases 2–5);
