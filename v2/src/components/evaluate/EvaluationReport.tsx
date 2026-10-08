@@ -38,14 +38,14 @@ export function issueSource(issue: UXEvaluation["issues"][number], evaluation: U
   return parts.join(" · ");
 }
 
-export function RunMeta({ run, stale }: { run: EvaluationRun; stale: boolean }) {
+export function RunMeta({ run, stale, showNotices = true }: { run: EvaluationRun; stale: boolean; showNotices?: boolean }) {
   return (
     <div className="flex flex-col gap-1 text-sm text-zinc-500 dark:text-zinc-400">
       <p>
         Judged by <strong className="font-medium text-zinc-700 dark:text-zinc-300">{PROVIDER_LABELS[run.provider] ?? run.provider}</strong> ({run.model}) ·
         evaluator {run.evaluations[0]?.versions.evaluator} · {new Date(run.evaluatedAt).toLocaleString()}
       </p>
-      {run.notices.map((n) => (
+      {showNotices && run.notices.map((n) => (
         <p key={n}>{n}</p>
       ))}
       {stale && (

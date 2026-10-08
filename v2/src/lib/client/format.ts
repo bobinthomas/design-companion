@@ -48,6 +48,14 @@ export const GAP_BEHAVIOR_LABELS: Record<string, string> = {
   none: "Settled",
 };
 
+/**
+ * Three text levels. Title for headings, body for anything people need to
+ * read, meta only for labels, counts and timestamps (never for sentences).
+ */
+export const textTitle = "text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50";
+export const textBody = "text-sm text-zinc-700 dark:text-zinc-300";
+export const textMeta = "text-xs text-zinc-500 dark:text-zinc-400";
+
 export const card =
   "rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900";
 export const sectionTitle = "text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500";

@@ -54,3 +54,25 @@ export function downloadSession(session: AnalysisSession): void {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+const PENDING_BRIEF_KEY = "design-companion-v2:pending-brief";
+
+/** Hands a brief typed on Home to UX Analyze, which starts the analysis on arrival. */
+export function setPendingBrief(brief: string): void {
+  try {
+    window.sessionStorage.setItem(PENDING_BRIEF_KEY, brief);
+  } catch {
+    // Storage unavailable: Analyze opens with an empty form instead.
+  }
+}
+
+/** Reads and clears the brief handed over from Home, if any. */
+export function takePendingBrief(): string | null {
+  try {
+    const brief = window.sessionStorage.getItem(PENDING_BRIEF_KEY);
+    window.sessionStorage.removeItem(PENDING_BRIEF_KEY);
+    return brief;
+  } catch {
+    return null;
+  }
+}

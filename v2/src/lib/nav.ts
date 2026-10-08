@@ -1,43 +1,24 @@
+import type { LucideIcon } from "lucide-react";
+import { BookOpen, ClipboardCheck, Layers, MessageSquareText, Microscope, Type } from "lucide-react";
+
 export const V1_URL = "https://design-companion.bobinthomas.workers.dev";
 
 export interface NavItem {
   href: string;
   label: string;
+  /** A few words; the card on Home shows nothing else. */
   description: string;
+  icon: LucideIcon;
+  /** "flow" is the main analyze → evaluate → copy journey; "tools" support it. */
+  group: "flow" | "tools";
 }
 
 /** Primary V2 surfaces, in user-journey order (§46). */
 export const NAV_ITEMS: NavItem[] = [
-  {
-    href: "/analyze",
-    label: "UX Analyze",
-    description:
-      "Describe a UX problem. Get a structured intent, rule-backed decisions you can inspect and override, and decision-guided layout directions.",
-  },
-  {
-    href: "/evaluate",
-    label: "UX Evaluate",
-    description:
-      "Check a described UI or spec against the task, UX rules, accessibility and the design system.",
-  },
-  {
-    href: "/copy",
-    label: "UI Copy",
-    description: "Context-aware microcopy driven by component, action, risk and tone.",
-  },
-  {
-    href: "/feedback",
-    label: "Feedback Summary",
-    description: "Turn raw research feedback into UX issues and rule-backed recommended changes.",
-  },
-  {
-    href: "/design-system",
-    label: "Design System",
-    description: "Import your design system, review its capability mapping, and see what it can and can't build.",
-  },
-  {
-    href: "/knowledge",
-    label: "Knowledge",
-    description: "Browse the UX rules, patterns and components every decision is built from.",
-  },
+  { href: "/analyze", label: "UX Analyze", description: "Problem → decisions → layouts", icon: Microscope, group: "flow" },
+  { href: "/evaluate", label: "UX Evaluate", description: "Score a UI against UX rules", icon: ClipboardCheck, group: "flow" },
+  { href: "/copy", label: "UI Copy", description: "Microcopy for each component", icon: Type, group: "flow" },
+  { href: "/feedback", label: "Feedback Summary", description: "Research notes → UX issues", icon: MessageSquareText, group: "tools" },
+  { href: "/design-system", label: "Design System", description: "Import it, see what it covers", icon: Layers, group: "tools" },
+  { href: "/knowledge", label: "Knowledge", description: "Rules, patterns, components", icon: BookOpen, group: "tools" },
 ];
