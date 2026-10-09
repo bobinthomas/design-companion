@@ -1,4 +1,5 @@
 import { resolveLlmConfig } from "@/lib/ai/generate";
+import { createAiTurnContext } from "@/lib/ai/observability";
 import { KNOWLEDGE_VERSIONS } from "@/lib/knowledge";
 import { uxStateSchema, type PolicyOutcome, type UXState } from "@/lib/schemas";
 import { analyzeState } from "@/lib/ux/analyze";
@@ -71,6 +72,7 @@ export interface BenchmarkOptions {
 
 export async function runBenchmark({ cases = BENCHMARK_CASES, runs = 3, arms = ["A", "B", "C"], deps, now = Date.now, log = () => undefined }: BenchmarkOptions): Promise<BenchmarkReport> {
   const llm = resolveLlmConfig(deps.clientConfig);
+  const benchmarkSessionId = `benchmark-${crypto.randomUUID()}`;
   const report: BenchmarkReport = {
     startedAt: new Date(now()).toISOString(),
     llm: llm ? `${llm.provider}:${llm.model ?? "default"}` : "none",
@@ -84,7 +86,7 @@ export async function runBenchmark({ cases = BENCHMARK_CASES, runs = 3, arms = [
   for (const c of cases) {
     // The reference reading of the brief that every arm is evaluated against.
     const caseDeps = { ...deps, fallbackState: c.fallbackState };
-    const reference = await referenceFor(c, caseDeps);
+    const reference = await referenceFor(c, { ...caseDeps, ai: createAiTurnContext(benchmarkSessionId) });
     report.decisionModel ||= reference.decisionModel;
     const summaries: ArmSummary[] = [];
 
@@ -97,9 +99,10 @@ export async function runBenchmark({ cases = BENCHMARK_CASES, runs = 3, arms = [
       for (let i = 0; i < runs; i++) {
         const start = now();
         try {
-          const out = await runArm(arm, c.brief, caseDeps);
+          const turnDeps = { ...caseDeps, ai: createAiTurnContext(benchmarkSessionId) };
+          const out = await runArm(arm, c.brief, turnDeps);
           const latencyMs = now() - start;
-          results.push(await measure(out.output, reference, deps.designSystem, deps.ctx, { latencyMs, model: out.model, outcome: out.outcome }));
+          results.push(await measure(out.output, reference, deps.designSystem, { ...deps.ctx, ai: turnDeps.ai }, { latencyMs, model: out.model, outcome: out.outcome }));
           log(`${c.id} ${arm} run ${i + 1}: ok in ${latencyMs} ms`);
         } catch (error) {
           results.push({
@@ -142,13 +145,19 @@ async function referenceFor(c: BenchmarkCase, deps: ArmDeps): Promise<{ state: U
   if (llm) {
     const { extractState } = await import("@/lib/ux/state/extract");
     try {
-      state = (await extractState(c.brief, deps.clientConfig, deps.generate)).state;
+      state = (await extractState(c.brief, deps.clientConfig, deps.generate, deps.ai)).state;
       source = "llm";
     } catch {
       // A failed extraction shouldn't sink the run: fall back to the demo reading, which the report says.
     }
   }
-  const a = await analyzeState({ state, overrides: [], gapSettlements: [], designSystem: deps.designSystem, ctx: deps.ctx });
+  const a = await analyzeState({
+    state,
+    overrides: [],
+    gapSettlements: [],
+    designSystem: deps.designSystem,
+    ctx: { ...deps.ctx, ...(deps.ai ? { ai: deps.ai } : {}) },
+  });
   const { state: _s, questions: _q, results: _r, decisionModel, ...outcome } = a;
   return { state, outcome, source, decisionModel: `${decisionModel.provider} (${decisionModel.model})` };
 }

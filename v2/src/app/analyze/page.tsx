@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { ArrowRight, ClipboardCheck, FileText, LayoutTemplate, Microscope, Scale } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { BriefForm } from "@/components/analyze/BriefForm";
@@ -115,8 +116,11 @@ export default function AnalyzePage() {
 
   async function describe(brief: string) {
     await run("state", async () => {
-      const extraction = await requestState(brief);
-      commit(withState(createSession(brief), extraction.state, { kind: extraction.source, model: extraction.model, notices: extraction.notices }));
+      const next = createSession(brief);
+      const extraction = await requestState(brief, next.id);
+      const described = withState(next, extraction.state, { kind: extraction.source, model: extraction.model, notices: extraction.notices });
+      commit(described);
+      posthog.capture("analysis_created", { state_source: extraction.source });
       setStep("problem");
     });
   }
@@ -124,14 +128,25 @@ export default function AnalyzePage() {
   /** Re-runs policy (or the decision model too, when `fresh`) for an updated session. */
   async function analyze(next: AnalysisSession, fresh: boolean) {
     await run(fresh ? "decide" : "policy", async () => {
-      commit(withAnalysis(next, await requestAnalysis(next, fresh)));
+      const updated = withAnalysis(next, await requestAnalysis(next, fresh));
+      commit(updated);
+      posthog.capture("decision_analysis_completed", {
+        decision_count: updated.outcome?.decisions.length ?? 0,
+        fresh_analysis: fresh,
+        provider: updated.decisionModel?.provider,
+      });
       if (fresh) goTo("decisions");
     });
   }
 
   async function brainstorm(current: AnalysisSession, instruction: string) {
     await run("layouts", async () => {
-      commit(withLayouts(current, await requestLayouts(current, instruction)));
+      const next = withLayouts(current, await requestLayouts(current, instruction));
+      commit(next);
+      posthog.capture("layout_brainstorm_completed", {
+        variant_count: next.layouts[0]?.output.variants.length ?? 0,
+        source: next.layouts[0]?.source,
+      });
       setLayoutRunId(null);
     });
   }
@@ -139,7 +154,12 @@ export default function AnalyzePage() {
   async function evaluateDirections(current: AnalysisSession, layoutRun: LayoutBrainstorm) {
     await run("evaluate", async () => {
       const subjects = layoutRun.output.variants.map((variant) => ({ kind: "direction" as const, variant, layoutRunId: layoutRun.id }));
-      commit(withEvaluation(current, await requestEvaluation(current, subjects)));
+      const next = withEvaluation(current, await requestEvaluation(current, subjects));
+      commit(next);
+      posthog.capture("layout_evaluation_completed", {
+        direction_count: subjects.length,
+        provider: next.evaluations[0]?.provider,
+      });
     });
   }
 
@@ -201,7 +221,14 @@ export default function AnalyzePage() {
           )}
           {session && (
             <>
-              <button type="button" className={secondaryButton} onClick={() => downloadSession(session)}>
+              <button
+                type="button"
+                className={secondaryButton}
+                onClick={() => {
+                  downloadSession(session);
+                  posthog.capture("analysis_exported");
+                }}
+              >
                 Export trace
               </button>
               <button

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { createAiTurnContext, type AiTurnContext } from "@/lib/ai/observability";
 import { PROVIDERS, type Provider } from "@/lib/ai/providers";
 import { clientIp, getBindings } from "@/lib/cloudflare";
 import type { DecisionContext } from "@/lib/decision-model/evaluate";
@@ -14,15 +15,23 @@ export const decisionCredentialsSchema = z.object({
       model: z.string().optional(),
     })
     .optional(),
+  aiSessionId: z.string().uuid().nullable().optional(),
+  posthogDistinctId: z.string().min(1).max(512).optional(),
 });
+
+export function aiTurnContext(credentials: z.infer<typeof decisionCredentialsSchema>): AiTurnContext {
+  return createAiTurnContext(credentials.aiSessionId, credentials.posthogDistinctId);
+}
 
 export async function decisionContext(
   request: Request,
-  credentials: z.infer<typeof decisionCredentialsSchema>
+  credentials: z.infer<typeof decisionCredentialsSchema>,
+  ai: AiTurnContext = aiTurnContext(credentials)
 ): Promise<DecisionContext> {
   return {
     cloudflare: credentials.cloudflare,
     llm: credentials.clientConfig,
+    ai,
     env: await getBindings(),
     ip: clientIp(request),
   };

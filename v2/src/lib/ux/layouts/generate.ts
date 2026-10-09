@@ -1,4 +1,5 @@
 import { generateStructured, resolveLlmConfig } from "@/lib/ai/generate";
+import type { AiTurnContext } from "@/lib/ai/observability";
 import type { ProviderClientConfig } from "@/lib/ai/providers";
 import { CAPABILITY_BY_ID, KNOWLEDGE_VERSIONS, UX_RULES } from "@/lib/knowledge";
 import {
@@ -160,6 +161,7 @@ export interface LayoutGenerationInput {
   state: UXState;
   outcome: PolicyOutcome;
   clientConfig?: ProviderClientConfig;
+  ai?: AiTurnContext;
   instruction?: string;
   generate?: typeof generateStructured;
   id?: string;
@@ -171,6 +173,7 @@ export async function generateLayouts({
   state,
   outcome,
   clientConfig,
+  ai,
   instruction,
   generate = generateStructured,
   id = crypto.randomUUID(),
@@ -193,6 +196,7 @@ export async function generateLayouts({
       userPrompt: buildLayoutUserPrompt(state, outcome, instruction),
       schema,
       clientConfig,
+      ai,
       maxTokens: 8192,
     });
     output = result.data;

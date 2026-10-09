@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { generateStructured } from "@/lib/ai/generate";
+import type { AiTurnContext } from "@/lib/ai/observability";
 import type { ProviderClientConfig } from "@/lib/ai/providers";
 import { noulConfidence } from "@/lib/decision-model/confidence";
 import {
@@ -32,7 +33,8 @@ export class LlmDecisionProvider implements DecisionProvider {
 
   constructor(
     private readonly config: ProviderClientConfig,
-    private readonly generate: typeof generateStructured = generateStructured
+    private readonly generate: typeof generateStructured = generateStructured,
+    private readonly ai?: AiTurnContext
   ) {}
 
   async evaluate(state: DecisionState, questions: readonly DecisionQuestion[]): Promise<DecisionResult[]> {
@@ -41,6 +43,7 @@ export class LlmDecisionProvider implements DecisionProvider {
       userPrompt: buildUserPrompt(state, questions),
       schema: buildAnswerSchema(questions),
       clientConfig: this.config,
+      ai: this.ai,
     });
     const modelId = `${this.config.provider}:${model}`;
     return questions.map((q) => toResult(q, data.answers[q.id], modelId));

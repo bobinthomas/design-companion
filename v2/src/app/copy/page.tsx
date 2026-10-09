@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import { AlertTriangle, Check, CircleCheck, Copy, Download, Type, XCircle } from "lucide-react";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { NeedsAnalysis } from "@/components/ui/EmptyState";
@@ -27,6 +28,7 @@ function requestCopy(session: AnalysisSession, tone: string): Promise<CopyRun> {
   const ds = activeDesignSystem();
   return postJson("/api/ux/copy", {
     ...credentials(),
+    aiSessionId: session.id,
     state: session.state,
     results: session.results,
     overrides: session.overrides,
@@ -66,6 +68,11 @@ export default function CopyPage() {
       const next = withCopy(session, await requestCopy(session, tone));
       saveSession(next);
       setSessions((all) => all.map((s) => (s.id === next.id ? next : s)));
+      posthog.capture("copy_generated", {
+        copy_target_count: next.copy[0]?.targets.length ?? 0,
+        lint_error_count: next.copy[0]?.lint.filter((item) => item.severity === "error").length ?? 0,
+        source: next.copy[0]?.source,
+      });
       setSelectedRun(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again in a moment.");
@@ -173,6 +180,7 @@ export default function CopyPage() {
                   a.download = "copy-strings.json";
                   a.click();
                   URL.revokeObjectURL(url);
+                  posthog.capture("copy_strings_exported", { copy_target_count: run.targets.length });
                 }}
               >
                 <Download aria-hidden className="h-3.5 w-3.5" />

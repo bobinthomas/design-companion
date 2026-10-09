@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import { Lightbulb, MessageSquareQuote, MessageSquareText, Sparkles, ThumbsUp } from "lucide-react";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { DemoTag, ModeBanner } from "@/components/ui/ModeBanner";
@@ -56,11 +57,17 @@ export default function FeedbackPage() {
       const session = sessions.find((s) => s.id === contextId);
       const r = await postJson<FeedbackRun>("/api/ux/feedback", {
         ...credentials(),
+        aiSessionId: session?.id ?? null,
         feedback: text,
         ...(session?.state ? { context: { sessionId: session.id, state: session.state } } : {}),
       });
       saveFeedbackRun(r);
       setRuns(loadFeedbackRuns());
+      posthog.capture("feedback_summary_completed", {
+        context_attached: Boolean(session?.state),
+        issue_count: r.issues.length,
+        source: r.source,
+      });
       setSelected(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again in a moment.");

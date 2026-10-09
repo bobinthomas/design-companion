@@ -1,5 +1,7 @@
-import Anthropic from "@anthropic-ai/sdk";
+import AnthropicSdk from "@anthropic-ai/sdk";
+import { Anthropic } from "@posthog/ai/anthropic";
 import type { z } from "zod";
+import { aiPosthog, captureManualGeneration, flushAiObservability, type AiTurnContext } from "@/lib/ai/observability";
 import {
   PROVIDER_DEFAULT_MODELS,
   type Provider,
@@ -26,18 +28,32 @@ async function callAnthropic(
   model: string,
   systemPrompt: string,
   userPrompt: string,
-  maxTokens: number
+  maxTokens: number,
+  ai?: AiTurnContext
 ): Promise<string> {
-  const client = new Anthropic({ apiKey });
-  const response = await client.messages.create({
+  const request = {
     model,
     max_tokens: maxTokens,
     system: systemPrompt,
-    messages: [{ role: "user", content: userPrompt }],
-  });
-
+    messages: [{ role: "user" as const, content: userPrompt }],
+  };
+  let response: AnthropicSdk.Message;
+  try {
+    response = aiPosthog
+      ? await new Anthropic({
+          apiKey,
+          posthog: aiPosthog,
+        }).messages.create({
+          ...request,
+          ...(ai?.distinctId ? { posthogDistinctId: ai.distinctId } : {}),
+          ...(ai ? { posthogTraceId: ai.traceId, posthogProperties: { $ai_session_id: ai.sessionId } } : {}),
+        })
+      : await new AnthropicSdk({ apiKey }).messages.create(request);
+  } finally {
+    await flushAiObservability();
+  }
   const textBlock = response.content.find(
-    (block): block is Anthropic.TextBlock => block.type === "text"
+    (block): block is AnthropicSdk.TextBlock => block.type === "text"
   );
   if (!textBlock) {
     throw new Error("Model returned no text content");
@@ -51,8 +67,14 @@ async function callOpenAICompatible(
   model: string,
   systemPrompt: string,
   userPrompt: string,
-  maxTokens: number
+  maxTokens: number,
+  ai?: AiTurnContext
 ): Promise<string> {
+  const startedAt = Date.now();
+  const input = [
+    { role: "system" as const, content: systemPrompt },
+    { role: "user" as const, content: userPrompt },
+  ];
   const res = await fetch(OPENAI_COMPATIBLE_BASE_URLS[provider], {
     method: "POST",
     headers: {
@@ -60,17 +82,18 @@ async function callOpenAICompatible(
       Authorization: `Bearer ${apiKey}`,
       ...(provider === "openrouter" ? { "X-Title": "Design Companion V2" } : {}),
     },
-    body: JSON.stringify({
-      model,
-      max_tokens: maxTokens,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-    }),
+    body: JSON.stringify({ model, max_tokens: maxTokens, messages: input }),
   });
 
   if (!res.ok) {
+    await captureManualGeneration(ai ?? { sessionId: null, traceId: crypto.randomUUID() }, {
+      provider,
+      model,
+      input,
+      latency: (Date.now() - startedAt) / 1000,
+      httpStatus: res.status,
+      error: `HTTP ${res.status}`,
+    });
     const detail = await res.text().catch(() => "");
     const authIssue = res.status === 401 || res.status === 403;
     throw new Error(
@@ -82,11 +105,32 @@ async function callOpenAICompatible(
 
   const body = (await res.json()) as {
     choices?: { message?: { content?: string } }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
   };
   const text = body.choices?.[0]?.message?.content;
   if (!text) {
+    await captureManualGeneration(ai ?? { sessionId: null, traceId: crypto.randomUUID() }, {
+      provider,
+      model,
+      input,
+      inputTokens: body.usage?.prompt_tokens,
+      outputTokens: body.usage?.completion_tokens,
+      latency: (Date.now() - startedAt) / 1000,
+      httpStatus: res.status,
+      error: "Model returned no text content",
+    });
     throw new Error("Model returned no text content");
   }
+  await captureManualGeneration(ai ?? { sessionId: null, traceId: crypto.randomUUID() }, {
+    provider,
+    model,
+    input,
+    output: text,
+    inputTokens: body.usage?.prompt_tokens,
+    outputTokens: body.usage?.completion_tokens,
+    latency: (Date.now() - startedAt) / 1000,
+    httpStatus: res.status,
+  });
   return text;
 }
 
@@ -94,14 +138,15 @@ async function callProvider(
   config: ProviderClientConfig,
   systemPrompt: string,
   userPrompt: string,
-  maxTokens: number
+  maxTokens: number,
+  ai?: AiTurnContext
 ): Promise<string> {
   const model = config.model?.trim() || PROVIDER_DEFAULT_MODELS[config.provider];
 
   if (config.provider === "anthropic") {
-    return callAnthropic(config.apiKey, model, systemPrompt, userPrompt, maxTokens);
+    return callAnthropic(config.apiKey, model, systemPrompt, userPrompt, maxTokens, ai);
   }
-  return callOpenAICompatible(config.provider, config.apiKey, model, systemPrompt, userPrompt, maxTokens);
+  return callOpenAICompatible(config.provider, config.apiKey, model, systemPrompt, userPrompt, maxTokens, ai);
 }
 
 interface GenerateStructuredOptions<T> {
@@ -111,6 +156,8 @@ interface GenerateStructuredOptions<T> {
   /** Canned data used when no provider is configured. Omit to fail instead. */
   mock?: T;
   clientConfig?: ProviderClientConfig;
+  /** Session, trace, and anonymous browser identity passed from the invoking route. */
+  ai?: AiTurnContext;
   /** Total model calls allowed when output fails JSON/schema validation. */
   maxAttempts?: number;
   /** Output token cap per call. */
@@ -155,6 +202,7 @@ export async function generateStructured<T>({
   schema,
   mock,
   clientConfig,
+  ai,
   maxAttempts = 2,
   maxTokens = 4096,
 }: GenerateStructuredOptions<T>): Promise<GenerateStructuredResult<T>> {
@@ -172,7 +220,7 @@ export async function generateStructured<T>({
   let prompt = userPrompt;
   let lastError = "";
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const text = await callProvider(config, systemPrompt, prompt, maxTokens);
+    const text = await callProvider(config, systemPrompt, prompt, maxTokens, ai);
     const outcome = parseAndValidate(text, schema);
     if (outcome.ok) {
       return { data: outcome.data, source: config.provider, model };

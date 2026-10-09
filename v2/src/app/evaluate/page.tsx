@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import { ClipboardCheck, Plus } from "lucide-react";
 import { CompareSummary, EVALUATION_QUESTION_COUNT, EvaluationReport, RunMeta } from "@/components/evaluate/EvaluationReport";
 import { Disclosure } from "@/components/ui/Disclosure";
@@ -56,6 +57,10 @@ export default function EvaluatePage() {
       const next = withEvaluation(session, await requestEvaluation(session, subjects));
       saveSession(next);
       setSessions((all) => all.map((s) => (s.id === next.id ? next : s)));
+      posthog.capture("custom_evaluation_completed", {
+        subject_count: subjects.length,
+        provider: next.evaluations[0]?.provider,
+      });
       setSelectedRun(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again in a moment.");

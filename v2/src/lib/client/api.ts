@@ -1,5 +1,6 @@
 "use client";
 
+import posthog from "posthog-js";
 import { loadCloudflareSettings, loadSettings } from "@/lib/ai/clientSettings";
 import { activeDesignSystem } from "@/lib/design-system/client-storage";
 import type { AnalysisResponse } from "@/lib/ux/analyze";
@@ -17,9 +18,11 @@ function designSystem() {
 export function credentials() {
   const llm = loadSettings();
   const cloudflare = loadCloudflareSettings();
+  const posthogDistinctId = posthog.get_distinct_id();
   return {
     ...(llm ? { clientConfig: llm } : {}),
     ...(cloudflare ? { cloudflare } : {}),
+    ...(posthogDistinctId ? { posthogDistinctId } : {}),
   };
 }
 
@@ -37,9 +40,8 @@ export async function postJson<T>(url: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-export function requestState(brief: string): Promise<StateExtraction> {
-  const { clientConfig } = credentials();
-  return postJson("/api/ux/state", { brief, ...(clientConfig ? { clientConfig } : {}) });
+export function requestState(brief: string, aiSessionId: string): Promise<StateExtraction> {
+  return postJson("/api/ux/state", { ...credentials(), aiSessionId, brief });
 }
 
 /**
@@ -50,6 +52,7 @@ export function requestState(brief: string): Promise<StateExtraction> {
 export async function requestAnalysis(session: AnalysisSession, fresh: boolean) {
   const a = await postJson<AnalysisResponse>("/api/ux/decide", {
     ...credentials(),
+    aiSessionId: session.id,
     state: session.state,
     ...(fresh || !session.results ? {} : { results: session.results }),
     overrides: session.overrides,
@@ -77,9 +80,9 @@ export async function requestAnalysis(session: AnalysisSession, fresh: boolean) 
 
 /** PRD §23: directions for the session's current decisions. Policy is re-run on the server, never trusted from here. */
 export function requestLayouts(session: AnalysisSession, instruction?: string): Promise<LayoutBrainstorm> {
-  const { clientConfig } = credentials();
   return postJson("/api/ux/layouts", {
-    ...(clientConfig ? { clientConfig } : {}),
+    ...credentials(),
+    aiSessionId: session.id,
     state: session.state,
     results: session.results,
     overrides: session.overrides,
@@ -93,6 +96,7 @@ export function requestLayouts(session: AnalysisSession, instruction?: string): 
 export function requestEvaluation(session: AnalysisSession, subjects: EvaluationSubjectInput[]): Promise<EvaluationRun> {
   return postJson("/api/ux/evaluate", {
     ...credentials(),
+    aiSessionId: session.id,
     state: session.state,
     results: session.results,
     overrides: session.overrides,

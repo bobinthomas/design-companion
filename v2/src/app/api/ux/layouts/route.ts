@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { decisionCredentialsSchema, parseBody } from "@/lib/api";
+import { aiTurnContext, decisionCredentialsSchema, parseBody } from "@/lib/api";
 import { ANALYSIS_QUESTIONS } from "@/lib/knowledge";
 import { decisionResultSchema, uxStateSchema } from "@/lib/schemas";
 import { analysisInputSchema, assertKnownResults, UnknownResultsError } from "@/lib/ux/analyze";
@@ -8,7 +8,7 @@ import { GenerationBlockedError, generateLayouts } from "@/lib/ux/layouts/genera
 import { runPolicy } from "@/lib/ux/pipeline";
 
 const requestSchema = decisionCredentialsSchema
-  .pick({ clientConfig: true })
+  .pick({ clientConfig: true, aiSessionId: true, posthogDistinctId: true })
   .extend(analysisInputSchema.shape)
   .extend({
     state: uxStateSchema,
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   try {
     assertKnownResults(results);
     const outcome = runPolicy({ state, questions: ANALYSIS_QUESTIONS, results, overrides, gapSettlements, designSystem });
-    return NextResponse.json(await generateLayouts({ state, outcome, clientConfig, instruction }));
+    return NextResponse.json(await generateLayouts({ state, outcome, clientConfig, ai: aiTurnContext(body.data), instruction }));
   } catch (error) {
     if (error instanceof GenerationBlockedError) {
       return NextResponse.json({ error: error.message, blockingGaps: error.gaps }, { status: 409 });

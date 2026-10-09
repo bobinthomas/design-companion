@@ -1,4 +1,5 @@
 import { generateStructured, resolveLlmConfig } from "@/lib/ai/generate";
+import type { AiTurnContext } from "@/lib/ai/observability";
 import type { ProviderClientConfig } from "@/lib/ai/providers";
 import {
   ACCESSIBILITY_LEVELS,
@@ -93,7 +94,8 @@ export interface StateExtraction {
 export async function extractState(
   brief: string,
   clientConfig?: ProviderClientConfig,
-  generate: typeof generateStructured = generateStructured
+  generate: typeof generateStructured = generateStructured,
+  ai?: AiTurnContext
 ): Promise<StateExtraction> {
   if (!resolveLlmConfig(clientConfig)) {
     const state = pickDemoState(brief);
@@ -115,6 +117,7 @@ export async function extractState(
     userPrompt: buildStateUserPrompt(brief),
     schema: uxStateSchema,
     clientConfig,
+    ai,
   });
   // The brief is the designer's own words; never let the model rewrite it.
   return { state: { ...data, brief: brief.trim() }, source: "llm", model: `${source}:${model}`, notices: [] };

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import posthog from "posthog-js";
 import { Layers } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Disclosure } from "@/components/ui/Disclosure";
@@ -98,6 +99,10 @@ export default function DesignSystemPage() {
     await task("import", async () => {
       const r = await postJson<ImportResponse>("/api/design-system/import", { designSystem: input });
       store({ ...r, savedAt: new Date().toISOString() });
+      posthog.capture("design_system_imported", {
+        component_count: r.designSystem.components.length,
+        pending_mapping_count: r.pending.length,
+      });
       setNotices([`Imported ${r.designSystem.name} ${r.designSystem.version}: ${r.designSystem.components.length} components, ${r.pending.length} mappings to review.`]);
     });
   }
@@ -285,6 +290,7 @@ function Review({
       onUpdate({ ...entry, designSystem: r.designSystem, pending: remaining, savedAt: new Date().toISOString() }, [
         `Recorded ${reviews.length} ${reviews.length === 1 ? "decision" : "decisions"} as version ${r.designSystem.version}.`,
       ]);
+      posthog.capture("design_system_mapping_reviewed", { decision_count: reviews.length });
       setVerdicts({});
     });
   }
@@ -297,6 +303,10 @@ function Review({
         `${PROVIDER_LABELS[r.provider] ?? r.provider} (${r.model}) settled ${settled.size} of ${pending.length} mappings.`,
         ...r.notices,
       ]);
+      posthog.capture("design_system_mapping_completed", {
+        pending_mapping_count: pending.length,
+        settled_mapping_count: settled.size,
+      });
     });
   }
 

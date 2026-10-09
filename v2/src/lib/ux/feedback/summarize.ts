@@ -124,6 +124,7 @@ export async function summarizeFeedback({
       userPrompt: buildFeedbackUserPrompt(input, context?.state.product),
       schema: buildClusteringSchema(input),
       clientConfig,
+      ai: ctx.ai,
       maxTokens: 6000,
     });
     clusters = r.data;

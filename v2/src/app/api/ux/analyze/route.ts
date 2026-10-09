@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { friendlyErrorMessage } from "@/lib/ai/errors";
-import { decisionContext, decisionCredentialsSchema, parseBody } from "@/lib/api";
+import { aiTurnContext, decisionContext, decisionCredentialsSchema, parseBody } from "@/lib/api";
 import { analysisInputSchema, analyzeState } from "@/lib/ux/analyze";
 import { extractState } from "@/lib/ux/state/extract";
 
@@ -18,10 +18,11 @@ export async function POST(request: Request) {
   const body = await parseBody(request, requestSchema);
   if (!body.ok) return body.response;
   const { prompt, overrides, gapSettlements, designSystem, ...credentials } = body.data;
+  const ai = aiTurnContext(credentials);
 
   let extraction;
   try {
-    extraction = await extractState(prompt, credentials.clientConfig);
+    extraction = await extractState(prompt, credentials.clientConfig, undefined, ai);
   } catch (error) {
     console.error("state extraction failed", error);
     return NextResponse.json({ error: friendlyErrorMessage(error) }, { status: 502 });
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
     overrides,
     gapSettlements,
     designSystem,
-    ctx: await decisionContext(request, credentials),
+    ctx: await decisionContext(request, credentials, ai),
   });
   return NextResponse.json({
     ...analysis,

@@ -1,6 +1,7 @@
 import type { ProviderClientConfig } from "@/lib/ai/providers";
 import { PROVIDER_LABELS } from "@/lib/ai/providers";
 import { resolveLlmConfig } from "@/lib/ai/generate";
+import type { AiTurnContext } from "@/lib/ai/observability";
 import { JevProvider, type AiBinding } from "@/lib/decision-model/adapters/jev";
 import { LlmDecisionProvider } from "@/lib/decision-model/adapters/llm";
 import { MockDecisionProvider } from "@/lib/decision-model/adapters/mock";
@@ -33,6 +34,8 @@ export interface DecisionContext {
   cloudflare?: CloudflareCredentials;
   /** Visitor's BYOK LLM (Settings). */
   llm?: ProviderClientConfig;
+  /** Session, trace, and anonymous browser identity for this request. */
+  ai?: AiTurnContext;
   /** Worker bindings, when running on Cloudflare. */
   env: { AI?: AiBinding; JEV_QUOTA?: QuotaStore };
   /** Caller IP, for the shared-binding quota. */
@@ -109,7 +112,7 @@ export async function evaluateDecisions(
   if (llmConfig) {
     candidates.push({
       label: `your ${PROVIDER_LABELS[llmConfig.provider]} model`,
-      prepare: async () => new LlmDecisionProvider(llmConfig),
+      prepare: async () => new LlmDecisionProvider(llmConfig, undefined, ctx.ai),
     });
   }
 

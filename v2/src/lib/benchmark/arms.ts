@@ -1,4 +1,5 @@
 import { generateStructured, resolveLlmConfig } from "@/lib/ai/generate";
+import type { AiTurnContext } from "@/lib/ai/observability";
 import type { ProviderClientConfig } from "@/lib/ai/providers";
 import type { DecisionContext } from "@/lib/decision-model/evaluate";
 import { CAPABILITY_BY_ID, UX_PATTERNS } from "@/lib/knowledge";
@@ -38,6 +39,8 @@ export interface ArmDeps {
   ctx: DecisionContext;
   designSystem: DesignSystem;
   generate?: typeof generateStructured;
+  /** One benchmark run's trace, within the benchmark process session. */
+  ai?: AiTurnContext;
   /** Used by C when no LLM is configured (the demo state for the brief). */
   fallbackState?: UXState;
 }
@@ -78,6 +81,7 @@ export async function runArm(arm: ArmId, brief: string, deps: ArmDeps): Promise<
       userPrompt: `Brief:\n"""\n${brief}\n"""`,
       schema: generationOutputSchema,
       clientConfig: deps.clientConfig,
+      ai: deps.ai,
       maxTokens: 8192,
     });
     return { output: r.data, model: `${r.source}:${r.model}` };
@@ -95,6 +99,7 @@ export async function runArm(arm: ArmId, brief: string, deps: ArmDeps): Promise<
       userPrompt: `Brief:\n"""\n${brief}\n"""\n\nDesign system "${deps.designSystem.name}" ${deps.designSystem.version}:\n${catalogue(deps.designSystem)}`,
       schema,
       clientConfig: deps.clientConfig,
+      ai: deps.ai,
       maxTokens: 8192,
     });
     return { output: r.data, model: `${r.source}:${r.model}` };
@@ -102,10 +107,16 @@ export async function runArm(arm: ArmId, brief: string, deps: ArmDeps): Promise<
 
   // C — the full V2 pipeline, as the product runs it.
   const hasLlm = Boolean(resolveLlmConfig(deps.clientConfig));
-  const state = hasLlm ? (await extractState(brief, deps.clientConfig, generate)).state : deps.fallbackState;
+  const state = hasLlm ? (await extractState(brief, deps.clientConfig, generate, deps.ai)).state : deps.fallbackState;
   if (!state) throw new Error("Arm C needs an LLM or a fallback state for this brief.");
-  const analysis = await analyzeState({ state, overrides: [], gapSettlements: [], designSystem: deps.designSystem, ctx: deps.ctx });
+  const analysis = await analyzeState({
+    state,
+    overrides: [],
+    gapSettlements: [],
+    designSystem: deps.designSystem,
+    ctx: { ...deps.ctx, ...(deps.ai ? { ai: deps.ai } : {}) },
+  });
   const { state: _s, questions: _q, results: _r, decisionModel: _d, ...outcome } = analysis;
-  const layouts = await generateLayouts({ state, outcome, clientConfig: deps.clientConfig, generate });
+  const layouts = await generateLayouts({ state, outcome, clientConfig: deps.clientConfig, ai: deps.ai, generate });
   return { output: layouts.output, state, outcome, model: layouts.model };
 }

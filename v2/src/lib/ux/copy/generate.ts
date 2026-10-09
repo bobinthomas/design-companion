@@ -98,6 +98,7 @@ export async function generateCopy({
       userPrompt: buildCopyUserPrompt(state, targets, slots, tone),
       schema: buildCopySchema(targets, slots),
       clientConfig,
+      ai: ctx.ai,
       maxTokens: 6000,
     });
     copy = result.data.copy as Record<string, CopyText>;
