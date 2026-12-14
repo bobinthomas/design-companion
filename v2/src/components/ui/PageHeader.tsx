@@ -5,7 +5,7 @@ import type { LucideIcon } from "lucide-react";
 export function PageHeader({
   title,
   description,
-  icon: Icon,
+  icon: _Icon,
   actions,
 }: {
   title: string;
@@ -13,18 +13,12 @@ export function PageHeader({
   icon?: LucideIcon;
   actions?: ReactNode;
 }) {
+  void _Icon;
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4">
-      <div className="flex min-w-0 items-center gap-3">
-        {Icon && (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">
-            <Icon aria-hidden className="h-5 w-5" />
-          </span>
-        )}
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{title}</h1>
-          {description && <p className="text-sm text-zinc-500 dark:text-zinc-400">{description}</p>}
-        </div>
+    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200/80 pb-5 dark:border-zinc-800/80">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">{title}</h1>
+        {description && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

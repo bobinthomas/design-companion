@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-black dark:text-zinc-50">
+      <body className="flex min-h-full flex-col bg-stone-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
         <AppHeader />
         <div className="flex flex-1 flex-col">{children}</div>
       </body>

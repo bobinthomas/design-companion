@@ -30,7 +30,7 @@ function DecisionRow({
   const designer = decision.source === "designer";
 
   return (
-    <li className="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
+    <li className="border-b border-stone-100 last:border-0 dark:border-zinc-800">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <button
           type="button"
@@ -38,12 +38,10 @@ function DecisionRow({
           aria-expanded={open}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-            <Icon aria-hidden className="h-4 w-4" />
-          </span>
+          <Icon aria-hidden className="h-4 w-4 shrink-0 text-zinc-400 dark:text-zinc-500" />
           <span className="min-w-0">
             <span className="block text-xs text-zinc-500 dark:text-zinc-400">{decision.label}</span>
-            <span className="block font-medium text-zinc-900 dark:text-zinc-50">{humanize(decision.result.choice)}</span>
+            <span className="block font-medium text-zinc-900 dark:text-zinc-100">{humanize(decision.result.choice)}</span>
           </span>
           <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${open ? "rotate-180" : ""}`} />
           <span className="sr-only">{open ? "Hide why" : "Show why"}</span>
@@ -51,7 +49,7 @@ function DecisionRow({
 
         <span title={`${pct(decision.result.confidence)} confidence. A signal, not proof of correctness.`}>
           {designer ? (
-            <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+            <span className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-800 dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300">
               Your choice
             </span>
           ) : (
@@ -79,7 +77,7 @@ function DecisionRow({
       </div>
 
       {open && (
-        <div className="flex flex-col gap-2 px-4 pb-4 pl-16 text-sm">
+        <div className="flex flex-col gap-2 px-4 pb-4 pl-11 text-sm">
           <p className={`text-xs font-medium ${SOURCE_STYLES[decision.source]}`}>
             {SOURCE_LABELS[decision.source]} · {pct(decision.result.confidence)} confidence
           </p>
@@ -133,7 +131,7 @@ export function DecisionList({
           </h3>
           {action}
         </div>
-        <ul className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="rounded-lg border border-stone-200/90 bg-white dark:border-zinc-800 dark:bg-zinc-900">
           {items.map((d) => (
             <DecisionRow
               key={d.id}

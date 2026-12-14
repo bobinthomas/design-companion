@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Maximize2 } from "lucide-react";
+import { AlertTriangle, ArrowRight, Maximize2 } from "lucide-react";
 import { DemoTag } from "@/components/ui/ModeBanner";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { StatusDot } from "@/components/ui/StatusDot";
@@ -25,6 +25,7 @@ import {
   primaryButton,
   secondaryButton,
   sectionTitle,
+  selectClass,
 } from "@/lib/client/format";
 
 interface Lookups {
@@ -102,7 +103,7 @@ function DirectionCard({
             )
           )}
         </div>
-        {variant.strategy !== variant.title && <p className="text-xs text-violet-700 dark:text-violet-300">{variant.strategy}</p>}
+        {variant.strategy !== variant.title && <p className="text-xs font-medium text-blue-700 dark:text-blue-400">{variant.strategy}</p>}
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{variant.summary}</p>
       </header>
 
@@ -123,7 +124,7 @@ function DirectionCard({
           </div>
         </ScaledFrame>
         <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/25 group-hover:opacity-100 group-focus-visible:bg-black/25 group-focus-visible:opacity-100">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-zinc-900 shadow-lg">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1.5 text-sm font-medium text-zinc-900 shadow-lg">
             <Maximize2 aria-hidden className="h-4 w-4" />
             Open preview
           </span>
@@ -184,7 +185,7 @@ function DirectionCard({
             {variant.rulesApplied.length > 0 && (
               <div>
                 <p className={sectionTitle}>Rules</p>
-                <p className="mt-1 font-mono text-xs text-violet-700 dark:text-violet-300">
+                <p className="mt-1 font-mono text-xs text-blue-700 dark:text-blue-400">
                   {variant.rulesApplied.map((r) => names.ruleCode.get(r) ?? r).join(" · ")}
                 </p>
               </div>
@@ -275,7 +276,7 @@ export function LayoutDirections({
             aria-label="Earlier layout runs"
             value={run?.id}
             onChange={(e) => onSelectRun(e.target.value)}
-            className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            className={selectClass}
           >
             {runs.map((r, i) => (
               <option key={r.id} value={r.id}>
@@ -333,8 +334,9 @@ export function LayoutDirections({
               </span>
             </p>
             {runStale && (
-              <p role="status" className="text-amber-800 dark:text-amber-300">
-                ⚠ Your decisions have changed since these directions were generated. Generate again to reflect them.
+              <p role="status" className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
+                <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                Your decisions have changed since these directions were generated. Generate again to reflect them.
               </p>
             )}
           </div>

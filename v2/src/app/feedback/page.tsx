@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import posthog from "posthog-js";
-import { Lightbulb, MessageSquareQuote, MessageSquareText, Sparkles, ThumbsUp } from "lucide-react";
+import { Lightbulb, MessageSquareQuote, MessageSquareText, ThumbsUp } from "lucide-react";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { DemoTag, ModeBanner } from "@/components/ui/ModeBanner";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -136,7 +136,6 @@ export default function FeedbackPage() {
             {busy ? "Summarizing…" : "Summarize"}
           </button>
           <button type="button" className={secondaryButton} onClick={() => setText(SAMPLE)}>
-            <Sparkles aria-hidden className="h-3.5 w-3.5" />
             Use sample notes
           </button>
         </div>
@@ -227,7 +226,7 @@ export default function FeedbackPage() {
                         <li key={r.ruleId} className="text-sm">
                           <p className="text-zinc-900 dark:text-zinc-50">{r.text}</p>
                           <p className="text-xs text-zinc-500">
-                            <span className="font-mono text-violet-700 dark:text-violet-300">{r.code}</span>
+                            <span className="font-mono text-blue-700 dark:text-blue-400">{r.code}</span>
                             {r.capabilities.length > 0 && ` · needs ${r.capabilities.map((c) => humanize(c).toLowerCase()).join(", ")}`}
                           </p>
                         </li>

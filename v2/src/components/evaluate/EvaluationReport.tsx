@@ -1,7 +1,7 @@
 "use client";
 
 import { EVALUATION_CATEGORIES, EVALUATION_CATEGORY_LABELS, type DecisionQuestion, type EvaluationRun, type UXEvaluation } from "@/lib/schemas";
-import { Trophy } from "lucide-react";
+import { AlertTriangle, Trophy } from "lucide-react";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { DemoTag } from "@/components/ui/ModeBanner";
 import { PROVIDER_LABELS, card, pct, sectionTitle } from "@/lib/client/format";
@@ -54,8 +54,9 @@ export function RunMeta({ run, stale, showNotices = true }: { run: EvaluationRun
         <p key={n}>{n}</p>
       ))}
       {stale && (
-        <p role="status" className="text-amber-800 dark:text-amber-300">
-          ⚠ The decisions have changed since this evaluation. Evaluate again to reflect them.
+        <p role="status" className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
+          <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0" />
+          The decisions have changed since this evaluation. Evaluate again to reflect them.
         </p>
       )}
     </div>
@@ -203,7 +204,7 @@ export function CompareTable({ run }: { run: EvaluationRun }) {
                   <td key={i} className={`p-3 text-right tabular-nums ${row.key === "issues" ? "" : scoreTone(score)}`}>
                     {score}
                     {spread && score === best && run.evaluations.length > 1 && (
-                      <span className="ml-1 text-xs text-violet-700 dark:text-violet-300" aria-label="best">
+                      <span className="ml-1 text-xs text-blue-700 dark:text-blue-400" aria-label="best">
                         ★
                       </span>
                     )}
@@ -250,8 +251,8 @@ export function CompareSummary({ run }: { run: EvaluationRun }) {
   return (
     <div className={`${card} flex flex-col gap-5`}>
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
-          <Trophy aria-hidden className="h-5 w-5" />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-500/15 dark:text-blue-300">
+          <Trophy aria-hidden className="h-4.5 w-4.5" />
         </span>
         <div>
           <p className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{headline}</p>

@@ -259,13 +259,13 @@ export default function CopyPage() {
                             <span
                               key={key}
                               title={ev ? `${ev.question} ${pct(Number(ev.value))}` : undefined}
-                              className="rounded bg-violet-100 px-1.5 py-0.5 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300"
+                              className="rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-blue-800 dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300"
                             >
                               {label}
                             </span>
                           );
                         })}
-                      {t.bulk && <span className="rounded bg-violet-100 px-1.5 py-0.5 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">Bulk</span>}
+                      {t.bulk && <span className="rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-blue-800 dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300">Bulk</span>}
                     </p>
                   )}
                   {t.requirements.length > 0 && (
@@ -296,14 +296,14 @@ export default function CopyPage() {
                             <button
                               type="button"
                               onClick={() => copyText(s.id, entry.text)}
-                              className="group flex items-start gap-2 text-left font-medium text-zinc-900 hover:text-violet-700 dark:text-zinc-50 dark:hover:text-violet-300"
+                              className="group flex items-start gap-2 text-left font-medium text-zinc-900 hover:text-blue-700 dark:text-zinc-50 dark:hover:text-blue-400"
                               title="Copy to clipboard"
                             >
                               <span>{entry.text}</span>
                               {copied === s.id ? (
                                 <Check aria-label="Copied" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                               ) : (
-                                <Copy aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-300 group-hover:text-violet-500 dark:text-zinc-600" />
+                                <Copy aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-300 group-hover:text-blue-600 dark:text-zinc-600 dark:group-hover:text-blue-400" />
                               )}
                             </button>
                           )}

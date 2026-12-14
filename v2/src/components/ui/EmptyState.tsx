@@ -7,11 +7,11 @@ import { primaryButton } from "@/lib/client/format";
 /** A centered "nothing here yet" with one way forward. */
 export function EmptyState({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: ReactNode }) {
   return (
-    <section className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-zinc-300 px-6 py-12 text-center dark:border-zinc-700">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-        <Icon aria-hidden className="h-6 w-6" />
+    <section className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-stone-300 bg-white/50 px-6 py-12 text-center dark:border-zinc-700 dark:bg-zinc-900/30">
+      <span className="flex h-10 w-10 items-center justify-center rounded-md border border-stone-200 bg-white text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+        <Icon aria-hidden className="h-5 w-5" />
       </span>
-      <p className="font-medium text-zinc-900 dark:text-zinc-50">{title}</p>
+      <p className="font-medium text-zinc-900 dark:text-zinc-100">{title}</p>
       {children}
     </section>
   );

@@ -99,7 +99,7 @@ export function DecisionInspector({
             <p className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">{humanize(decision.result.choice)}</p>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">{SOURCE_LABELS[decision.source]}</p>
           </div>
-          <span className={`ml-auto rounded-full px-3 py-1 text-sm font-medium ring-1 ${BAND_STYLES[decision.band]}`}>
+          <span className={`ml-auto rounded-md px-2.5 py-1 text-sm font-medium ring-1 ${BAND_STYLES[decision.band]}`}>
             {pct(decision.result.confidence)} · {BAND_LABELS[decision.band]}
           </span>
         </section>
@@ -151,7 +151,7 @@ export function DecisionInspector({
           <ul className="mt-2 flex flex-col gap-2 text-sm">
             {groupRules(decision.rulesApplied).map((r) => (
               <li key={r.id} className="rounded-lg border border-zinc-200 p-2.5 dark:border-zinc-800">
-                <p className="font-mono text-xs text-violet-700 dark:text-violet-300">
+                <p className="font-mono text-xs text-blue-700 dark:text-blue-400">
                   {r.code} · {r.tier} · {r.priority}
                 </p>
                 {(["recommend", "avoid", "veto"] as const).map((effect) =>

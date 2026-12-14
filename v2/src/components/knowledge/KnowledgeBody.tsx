@@ -14,9 +14,9 @@ const KEYWORD_STYLES: Record<string, string> = {
   PROVIDES: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
   AVOID: "bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300",
   FALSE: "bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300",
-  PREFER: "bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300",
-  RECOMMEND: "bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300",
-  RECOMMENDATION: "bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300",
+  PREFER: "bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300",
+  RECOMMEND: "bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300",
+  RECOMMENDATION: "bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300",
   ISSUE: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
 };
 const DEFAULT_STYLE = "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400";

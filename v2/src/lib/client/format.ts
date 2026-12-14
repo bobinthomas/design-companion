@@ -29,8 +29,8 @@ export const SOURCE_LABELS: Record<UXDecision["source"], string> = {
 };
 
 export const SOURCE_STYLES: Record<UXDecision["source"], string> = {
-  rule: "text-violet-700 dark:text-violet-300",
-  "decision-model": "text-sky-700 dark:text-sky-300",
+  rule: "text-blue-700 dark:text-blue-400",
+  "decision-model": "text-sky-700 dark:text-sky-400",
   designer: "text-zinc-900 dark:text-zinc-50",
   default: "text-zinc-500 dark:text-zinc-400",
 };
@@ -52,16 +52,18 @@ export const GAP_BEHAVIOR_LABELS: Record<string, string> = {
  * Three text levels. Title for headings, body for anything people need to
  * read, meta only for labels, counts and timestamps (never for sentences).
  */
-export const textTitle = "text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50";
+export const textTitle = "text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100";
 export const textBody = "text-sm text-zinc-700 dark:text-zinc-300";
 export const textMeta = "text-xs text-zinc-500 dark:text-zinc-400";
 
 export const card =
-  "rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900";
-export const sectionTitle = "text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500";
+  "rounded-lg border border-stone-200/90 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900";
+export const sectionTitle = "text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400";
 export const primaryButton =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200";
+  "inline-flex items-center justify-center gap-2 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200";
 export const secondaryButton =
-  "inline-flex items-center justify-center gap-2 rounded-full border border-zinc-200 px-4 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800";
+  "inline-flex items-center justify-center gap-1.5 rounded-md border border-stone-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:border-stone-300 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800";
+export const selectClass =
+  "rounded-md border border-stone-200 bg-white px-3 py-1.5 text-sm text-zinc-800 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-blue-400 dark:focus:ring-blue-400/20";
 export const inputClass =
-  "w-full rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:ring-violet-900";
+  "w-full rounded-md border border-stone-200 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-blue-400 dark:focus:ring-blue-400/20";

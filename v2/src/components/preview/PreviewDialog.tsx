@@ -102,7 +102,7 @@ export function PreviewDialog({
         aria-modal="true"
         aria-labelledby="preview-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+        className="flex min-h-0 w-full flex-col overflow-hidden rounded-lg border border-stone-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
       >
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
           <div className="flex min-w-0 items-center gap-2">
@@ -148,10 +148,10 @@ export function PreviewDialog({
               type="button"
               aria-pressed={outlines}
               onClick={() => setOutlines((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${
                 outlines
-                  ? "border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-700 dark:bg-violet-500/10 dark:text-violet-300"
-                  : "border-zinc-200 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
+                  ? "border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
+                  : "border-stone-200 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
               }`}
             >
               <SquareDashed aria-hidden className="h-3.5 w-3.5" />
@@ -202,11 +202,11 @@ export function PreviewDialog({
                     onMouseLeave={() => setHighlight(null)}
                     onFocus={() => setHighlight(p.n)}
                     onBlur={() => setHighlight(null)}
-                    className={`flex w-full items-start gap-2.5 rounded-lg p-2 text-left transition-colors ${
-                      highlight === p.n ? "bg-violet-50 dark:bg-violet-500/10" : "hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                    className={`flex w-full items-start gap-2.5 rounded-md p-2 text-left transition-colors ${
+                      highlight === p.n ? "bg-blue-50 dark:bg-blue-500/10" : "hover:bg-stone-50 dark:hover:bg-zinc-800/60"
                     }`}
                   >
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[11px] font-semibold text-white">{p.n}</span>
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-blue-600 text-[11px] font-semibold text-white">{p.n}</span>
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5">
                         <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">{p.region.name}</span>

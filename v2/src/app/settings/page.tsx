@@ -10,9 +10,10 @@ import {
   type Provider,
 } from "@/lib/ai/providers";
 import { clearSettings, loadSettings, saveSettings } from "@/lib/ai/clientSettings";
-import { Lock, Settings, Sparkles } from "lucide-react";
+import { Cpu, Lock, Settings } from "lucide-react";
 import { CloudflareSettings } from "@/components/CloudflareSettings";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { card, inputClass, primaryButton, secondaryButton, sectionTitle } from "@/lib/client/format";
 
 export default function SettingsPage() {
   const [provider, setProvider] = useState<Provider>("anthropic");
@@ -52,11 +53,11 @@ export default function SettingsPage() {
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-10">
       <PageHeader icon={Settings} title="Settings" description="Without keys everything still runs, with demo data for the AI steps." />
 
-      <section className="flex flex-col gap-5 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+      <section className={`${card} flex flex-col gap-5`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-              <Sparkles aria-hidden className="h-4 w-4" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-md border border-stone-200 bg-stone-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+              <Cpu aria-hidden className="h-4 w-4" />
             </span>
             <div>
               <h2 className="font-medium text-zinc-900 dark:text-zinc-50">Language model</h2>
@@ -70,7 +71,7 @@ export default function SettingsPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+          <span className={sectionTitle}>
             Provider
           </span>
           <div className="flex flex-wrap gap-2">
@@ -79,10 +80,10 @@ export default function SettingsPage() {
                 key={p}
                 type="button"
                 onClick={() => setProvider(p)}
-                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
                   provider === p
-                    ? "border-violet-400 bg-violet-100 text-violet-700 dark:border-violet-700 dark:bg-violet-500/15 dark:text-violet-300"
-                    : "border-zinc-200 text-zinc-600 hover:border-zinc-300 dark:border-zinc-700 dark:text-zinc-400"
+                    ? "border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500 dark:bg-blue-500/15 dark:text-blue-300"
+                    : "border-stone-200 text-zinc-600 hover:border-stone-300 dark:border-zinc-700 dark:text-zinc-400"
                 }`}
               >
                 {PROVIDER_LABELS[p]}
@@ -93,14 +94,14 @@ export default function SettingsPage() {
             href={PROVIDER_CONSOLE_URLS[provider]}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-violet-700 underline decoration-violet-200 underline-offset-2 hover:decoration-violet-400 dark:text-violet-300 dark:decoration-violet-800"
+            className="text-xs text-blue-700 underline decoration-blue-200 underline-offset-2 hover:decoration-blue-400 dark:text-blue-400 dark:decoration-blue-800"
           >
             Get an API key from {PROVIDER_LABELS[provider]} →
           </a>
         </div>
 
         <label className="flex flex-col gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+          <span className={sectionTitle}>
             API key
           </span>
           <div className="flex items-center gap-2">
@@ -111,12 +112,12 @@ export default function SettingsPage() {
               placeholder={PROVIDER_KEY_PLACEHOLDERS[provider]}
               autoComplete="off"
               spellCheck={false}
-              className="w-full rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 font-mono text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:placeholder:text-zinc-500"
+              className={`${inputClass} font-mono`}
             />
             <button
               type="button"
               onClick={() => setShowKey((v) => !v)}
-              className="shrink-0 rounded-lg border border-zinc-200 px-3 py-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              className={`${secondaryButton} shrink-0 py-2 text-xs`}
             >
               {showKey ? "Hide" : "Show"}
             </button>
@@ -124,8 +125,8 @@ export default function SettingsPage() {
         </label>
 
         <label className="flex flex-col gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
-            Model <span className="normal-case text-zinc-400">(optional override)</span>
+          <span className={sectionTitle}>
+            Model <span className="normal-case tracking-normal text-zinc-400">(optional override)</span>
           </span>
           <input
             type="text"
@@ -133,9 +134,9 @@ export default function SettingsPage() {
             onChange={(e) => setModel(e.target.value)}
             placeholder={PROVIDER_DEFAULT_MODELS[provider]}
             spellCheck={false}
-            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 font-mono text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:placeholder:text-zinc-500"
+            className={`${inputClass} font-mono`}
           />
-          <span className="text-xs text-zinc-400 dark:text-zinc-500">Blank uses {PROVIDER_DEFAULT_MODELS[provider]}.</span>
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">Blank uses {PROVIDER_DEFAULT_MODELS[provider]}.</span>
         </label>
 
         <div className="flex items-center gap-3">
@@ -143,7 +144,7 @@ export default function SettingsPage() {
             type="button"
             onClick={handleSave}
             disabled={!apiKey.trim()}
-            className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className={primaryButton}
           >
             {justSaved ? "Saved" : "Save"}
           </button>

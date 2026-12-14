@@ -15,7 +15,7 @@ import { DemoTag, ModeBanner } from "@/components/ui/ModeBanner";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { Stepper, type Step } from "@/components/ui/Stepper";
 import { requestAnalysis, requestEvaluation, requestLayouts, requestState } from "@/lib/client/api";
-import { PROVIDER_LABELS, primaryButton, secondaryButton } from "@/lib/client/format";
+import { PROVIDER_LABELS, primaryButton, secondaryButton, selectClass } from "@/lib/client/format";
 import { friendlyNotices } from "@/lib/client/notices";
 import {
   acceptDecision,
@@ -197,7 +197,7 @@ export default function AnalyzePage() {
     : [];
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-10">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
       <PageHeader
         icon={Microscope}
         title="UX Analyze"
@@ -209,7 +209,7 @@ export default function AnalyzePage() {
               aria-label="Previous analyses"
               value={session?.id ?? ""}
               onChange={(e) => open(sessions.find((s) => s.id === e.target.value) ?? null)}
-              className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className={selectClass}
             >
               <option value="">New analysis</option>
               {sessions.map((s) => (
@@ -266,7 +266,7 @@ export default function AnalyzePage() {
         </p>
       )}
 
-      <div ref={stepperRef} className="sticky top-12 z-[5] -mx-2 scroll-mt-16 bg-zinc-50 px-2 py-2 dark:bg-black">
+      <div ref={stepperRef} className="sticky top-[53px] z-[5] -mx-2 scroll-mt-16 bg-stone-50/95 px-2 py-2 backdrop-blur-sm dark:bg-zinc-950/95">
         <Stepper label="Analysis steps" steps={steps} current={current} onSelect={goTo} />
       </div>
 

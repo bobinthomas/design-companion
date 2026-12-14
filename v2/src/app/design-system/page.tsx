@@ -42,7 +42,7 @@ interface MapResponse {
 
 const SOURCE_STYLES: Record<string, string> = {
   declared: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
-  designer: "bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300",
+  designer: "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
   "decision-model": "bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300",
   inferred: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
 };
@@ -137,7 +137,7 @@ export default function DesignSystemPage() {
               return (
                 <li key={`${ds.id}-${ds.source.kind}`} className="flex flex-wrap items-center justify-between gap-2">
                   <button type="button" className="text-left" onClick={() => setViewing(entry)}>
-                    <span className={`font-medium ${viewing?.designSystem.id === ds.id ? "text-violet-700 dark:text-violet-300" : "text-zinc-900 dark:text-zinc-50"}`}>
+                    <span className={`font-medium ${viewing?.designSystem.id === ds.id ? "text-blue-700 dark:text-blue-400" : "text-zinc-900 dark:text-zinc-50"}`}>
                       {ds.name}
                     </span>{" "}
                     <span className="text-zinc-500">
@@ -327,7 +327,7 @@ function Review({
             },
             { label: "Findings", value: String(report.findings.length) },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-950">
+            <div key={stat.label} className="rounded-md border border-stone-200/80 bg-stone-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
               <dt className="text-xs text-zinc-500 dark:text-zinc-400">{stat.label}</dt>
               <dd className="mt-0.5 text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
                 {stat.value}
@@ -335,7 +335,7 @@ function Review({
               </dd>
               {stat.bar !== undefined && (
                 <span className="mt-2 block h-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
-                  <span className="block h-full rounded-full bg-violet-500" style={{ width: `${Math.round(stat.bar * 100)}%` }} />
+                  <span className="block h-full rounded-full bg-blue-600 dark:bg-blue-500" style={{ width: `${Math.round(stat.bar * 100)}%` }} />
                 </span>
               )}
             </div>
@@ -513,7 +513,7 @@ function Coverage({ designSystem }: { designSystem: DesignSystem }) {
       </h3>
       {sessions.length === 0 ? (
         <p className="text-sm text-zinc-500">
-          No analyses yet. <Link href="/analyze" className="text-violet-700 underline dark:text-violet-300">Run one</Link> to see
+          No analyses yet. <Link href="/analyze" className="text-blue-700 underline dark:text-blue-400">Run one</Link> to see
           what this system can and can&apos;t build for it.
         </p>
       ) : (

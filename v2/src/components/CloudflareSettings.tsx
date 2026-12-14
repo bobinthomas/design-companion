@@ -7,6 +7,7 @@ import {
   loadCloudflareSettings,
   saveCloudflareSettings,
 } from "@/lib/ai/clientSettings";
+import { card, inputClass, primaryButton, secondaryButton, sectionTitle } from "@/lib/client/format";
 
 interface QuotaResponse {
   available: boolean;
@@ -14,8 +15,7 @@ interface QuotaResponse {
   remaining?: number;
 }
 
-const inputClass =
-  "w-full rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 font-mono text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:placeholder:text-zinc-500";
+const monoInputClass = `${inputClass} font-mono`;
 
 export function CloudflareSettings() {
   const [accountId, setAccountId] = useState("");
@@ -61,10 +61,10 @@ export function CloudflareSettings() {
       : "Not set";
 
   return (
-    <section className="flex flex-col gap-5 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+    <section className={`${card} flex flex-col gap-5`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md border border-stone-200 bg-stone-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
             <Scale aria-hidden className="h-4 w-4" />
           </span>
           <div>
@@ -79,7 +79,7 @@ export function CloudflareSettings() {
       </div>
 
       <label className="flex flex-col gap-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+        <span className={sectionTitle}>
           Cloudflare account ID
         </span>
         <input
@@ -89,13 +89,13 @@ export function CloudflareSettings() {
           placeholder="32-character account ID"
           autoComplete="off"
           spellCheck={false}
-          className={inputClass}
+          className={monoInputClass}
         />
       </label>
 
       <label className="flex flex-col gap-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
-          API token <span className="normal-case text-zinc-400">(Workers AI read permission)</span>
+        <span className={sectionTitle}>
+          API token <span className="normal-case tracking-normal text-zinc-400">(Workers AI read permission)</span>
         </span>
         <div className="flex items-center gap-2">
           <input
@@ -104,12 +104,12 @@ export function CloudflareSettings() {
             onChange={(e) => setApiToken(e.target.value)}
             autoComplete="off"
             spellCheck={false}
-            className={inputClass}
+            className={monoInputClass}
           />
           <button
             type="button"
             onClick={() => setShowToken((v) => !v)}
-            className="shrink-0 rounded-lg border border-zinc-200 px-3 py-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className={`${secondaryButton} shrink-0 py-2 text-xs`}
           >
             {showToken ? "Hide" : "Show"}
           </button>
@@ -118,7 +118,7 @@ export function CloudflareSettings() {
           href="https://dash.cloudflare.com/profile/api-tokens"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-violet-700 underline decoration-violet-200 underline-offset-2 hover:decoration-violet-400 dark:text-violet-300 dark:decoration-violet-800"
+          className="text-xs text-blue-700 underline decoration-blue-200 underline-offset-2 hover:decoration-blue-400 dark:text-blue-400 dark:decoration-blue-800"
         >
           Create a Cloudflare API token →
         </a>
@@ -129,7 +129,7 @@ export function CloudflareSettings() {
           type="button"
           onClick={handleSave}
           disabled={!accountId.trim() || !apiToken.trim()}
-          className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className={primaryButton}
         >
           {justSaved ? "Saved" : "Save"}
         </button>
