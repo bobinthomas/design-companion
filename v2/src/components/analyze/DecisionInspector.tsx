@@ -151,7 +151,7 @@ export function DecisionInspector({
           <ul className="mt-2 flex flex-col gap-2 text-sm">
             {groupRules(decision.rulesApplied).map((r) => (
               <li key={r.id} className="rounded-lg border border-zinc-200 p-2.5 dark:border-zinc-800">
-                <p className="font-mono text-xs text-blue-700 dark:text-blue-400">
+                <p className="font-mono text-xs text-[#174e3f]">
                   {r.code} · {r.tier} · {r.priority}
                 </p>
                 {(["recommend", "avoid", "veto"] as const).map((effect) =>

@@ -28,7 +28,7 @@ interface Props {
 
 function Chip({ children }: { children: ReactNode }) {
   return (
-    <li className="rounded-md border border-slate-200/90 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
+    <li className="rounded-full border border-[#e2e6e1] bg-[#f3f3ef] px-2.5 py-1 text-xs font-medium text-[#14221d]">
       {children}
     </li>
   );
@@ -234,7 +234,7 @@ export function StateReview({ state, source, decided, busy, questionCount, onCha
                     </div>
                     <button
                       type="button"
-                      className="text-xs font-medium text-blue-700 underline underline-offset-2 dark:text-blue-400"
+                      className="text-xs font-medium text-[#174e3f] underline underline-offset-2"
                       onClick={() => set("ambiguities", state.ambiguities.filter((_, j) => j !== i))}
                     >
                       That&apos;s right

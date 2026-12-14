@@ -30,7 +30,7 @@ function DecisionRow({
   const designer = decision.source === "designer";
 
   return (
-    <li className="border-b border-slate-100 last:border-0 transition-colors hover:bg-slate-50/60">
+    <li className="border-b border-[#eaece8] last:border-0 transition-colors hover:bg-[#f4f7f5]/60">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <button
           type="button"
@@ -38,18 +38,18 @@ function DecisionRow({
           aria-expanded={open}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <Icon aria-hidden className="h-4 w-4 shrink-0 text-slate-400" />
+          <Icon aria-hidden className="h-4 w-4 shrink-0 text-[#6f7f78]" />
           <span className="min-w-0">
-            <span className="block text-xs text-slate-500">{decision.label}</span>
-            <span className="block font-medium text-slate-900">{humanize(decision.result.choice)}</span>
+            <span className="block text-xs text-[#5f7069]">{decision.label}</span>
+            <span className="block font-medium text-[#14221d]">{humanize(decision.result.choice)}</span>
           </span>
-          <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
+          <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-[#6f7f78] transition-transform ${open ? "rotate-180" : ""}`} />
           <span className="sr-only">{open ? "Hide why" : "Show why"}</span>
         </button>
 
         <span title={`${pct(decision.result.confidence)} confidence. A signal, not proof of correctness.`}>
           {designer ? (
-            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-blue-200/80">
+            <span className="rounded-full bg-[#e6f0eb] px-2.5 py-0.5 text-xs font-medium text-[#174e3f] ring-1 ring-[#c5dbd0]">
               Your choice
             </span>
           ) : (
@@ -59,7 +59,7 @@ function DecisionRow({
 
         <div className="flex items-center gap-2">
           {designer ? null : accepted ? (
-            <span className="inline-flex w-[5.5rem] items-center justify-center gap-1 text-sm font-medium text-emerald-700">
+            <span className="inline-flex w-[5.5rem] items-center justify-center gap-1 text-sm font-medium text-[#174e3f]">
               <Check aria-hidden className="h-4 w-4" />
               Accepted
             </span>
@@ -131,7 +131,7 @@ export function DecisionList({
           </h3>
           {action}
         </div>
-        <ul className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <ul className="overflow-hidden rounded-2xl border border-[#d6e3dc] bg-white shadow-[0_1px_3px_rgba(20,58,47,0.04)]">
           {items.map((d) => (
             <DecisionRow
               key={d.id}

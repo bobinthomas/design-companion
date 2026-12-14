@@ -226,7 +226,7 @@ export default function FeedbackPage() {
                         <li key={r.ruleId} className="text-sm">
                           <p className="text-zinc-900 dark:text-zinc-50">{r.text}</p>
                           <p className="text-xs text-zinc-500">
-                            <span className="font-mono text-blue-700 dark:text-blue-400">{r.code}</span>
+                            <span className="font-mono text-[#174e3f]">{r.code}</span>
                             {r.capabilities.length > 0 && ` · needs ${r.capabilities.map((c) => humanize(c).toLowerCase()).join(", ")}`}
                           </p>
                         </li>

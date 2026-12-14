@@ -266,7 +266,7 @@ export default function AnalyzePage() {
         </p>
       )}
 
-      <div ref={stepperRef} className="sticky top-14 z-[5] -mx-2 scroll-mt-16 bg-[#f6f8fb]/95 px-2 py-2 backdrop-blur-xs">
+      <div ref={stepperRef} className="sticky top-14 z-[5] -mx-2 scroll-mt-16 bg-[#e6efe9]/95 px-2 py-2 backdrop-blur-xs">
         <Stepper label="Analysis steps" steps={steps} current={current} onSelect={goTo} />
       </div>
 

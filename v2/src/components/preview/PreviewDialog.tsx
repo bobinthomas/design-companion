@@ -148,10 +148,10 @@ export function PreviewDialog({
               type="button"
               aria-pressed={outlines}
               onClick={() => setOutlines((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
                 outlines
-                  ? "border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
-                  : "border-stone-200 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
+                  ? "border-[#174e3f] bg-[#e6f0eb] text-[#174e3f]"
+                  : "border-[#d0ddd6] text-[#4a5b54]"
               }`}
             >
               <SquareDashed aria-hidden className="h-3.5 w-3.5" />
@@ -202,11 +202,11 @@ export function PreviewDialog({
                     onMouseLeave={() => setHighlight(null)}
                     onFocus={() => setHighlight(p.n)}
                     onBlur={() => setHighlight(null)}
-                    className={`flex w-full items-start gap-2.5 rounded-md p-2 text-left transition-colors ${
-                      highlight === p.n ? "bg-blue-50 dark:bg-blue-500/10" : "hover:bg-stone-50 dark:hover:bg-zinc-800/60"
+                    className={`flex w-full items-start gap-2.5 rounded-xl p-2 text-left transition-colors ${
+                      highlight === p.n ? "bg-[#e6f0eb]" : "hover:bg-[#f4f7f5]"
                     }`}
                   >
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-blue-600 text-[11px] font-semibold text-white">{p.n}</span>
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#174e3f] text-[11px] font-semibold text-white">{p.n}</span>
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5">
                         <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">{p.region.name}</span>

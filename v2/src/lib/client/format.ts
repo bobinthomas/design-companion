@@ -15,9 +15,9 @@ export const BAND_LABELS: Record<ConfidenceBand, string> = {
 };
 
 export const BAND_STYLES: Record<ConfidenceBand, string> = {
-  proceed: "bg-emerald-50 text-emerald-700 ring-emerald-200/80",
-  uncertain: "bg-amber-50 text-amber-700 ring-amber-200/80",
-  "needs-review": "bg-rose-50 text-rose-700 ring-rose-200/80",
+  proceed: "bg-[#e6f0eb] text-[#174e3f] ring-[#c5dbd0]",
+  uncertain: "bg-[#f6e8d7] text-[#8a5314] ring-[#ead0b0]",
+  "needs-review": "bg-rose-50 text-rose-800 ring-rose-200/80",
 };
 
 /** PRD §47: make system-determined vs model-judged vs designer-chosen visible. */
@@ -29,10 +29,10 @@ export const SOURCE_LABELS: Record<UXDecision["source"], string> = {
 };
 
 export const SOURCE_STYLES: Record<UXDecision["source"], string> = {
-  rule: "text-blue-600",
-  "decision-model": "text-sky-600",
-  designer: "text-slate-900",
-  default: "text-slate-500",
+  rule: "text-[#174e3f]",
+  "decision-model": "text-[#2c6b59]",
+  designer: "text-[#14221d]",
+  default: "text-[#5f7069]",
 };
 
 export const PROVIDER_LABELS: Record<string, string> = {
@@ -52,18 +52,18 @@ export const GAP_BEHAVIOR_LABELS: Record<string, string> = {
  * Three text levels. Title for headings, body for anything people need to
  * read, meta only for labels, counts and timestamps (never for sentences).
  */
-export const textTitle = "text-lg font-semibold tracking-tight text-slate-900";
-export const textBody = "text-sm text-slate-600";
-export const textMeta = "text-xs text-slate-500";
+export const textTitle = "text-lg font-semibold tracking-tight text-[#14221d]";
+export const textBody = "text-sm text-[#4a5b54]";
+export const textMeta = "text-xs text-[#5f7069]";
 
 export const card =
-  "rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]";
-export const sectionTitle = "text-[11px] font-semibold uppercase tracking-wider text-slate-500";
+  "rounded-2xl border border-[#d6e3dc] bg-white p-5 shadow-[0_1px_3px_rgba(20,58,47,0.04)]";
+export const sectionTitle = "text-[11px] font-semibold uppercase tracking-wider text-[#5f7069]";
 export const primaryButton =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-[#174e3f] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#113d31] disabled:cursor-not-allowed disabled:opacity-40";
 export const secondaryButton =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center justify-center gap-1.5 rounded-full border border-[#d0ddd6] bg-white px-4 py-1.5 text-sm font-medium text-[#14221d] transition-colors hover:border-[#b5c9be] hover:bg-[#f4f7f5] disabled:cursor-not-allowed disabled:opacity-40";
 export const selectClass =
-  "rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15";
+  "rounded-full border border-[#d0ddd6] bg-white px-3.5 py-1.5 text-sm text-[#14221d] focus:border-[#174e3f] focus:outline-none focus:ring-2 focus:ring-[#174e3f]/15";
 export const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15";
+  "w-full rounded-xl border border-[#e2e6e1] bg-[#f3f3ef] px-3.5 py-2.5 text-sm text-[#14221d] placeholder:text-[#7a8982] focus:border-[#174e3f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#174e3f]/15";

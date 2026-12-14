@@ -80,10 +80,10 @@ export default function SettingsPage() {
                 key={p}
                 type="button"
                 onClick={() => setProvider(p)}
-                className={`rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   provider === p
-                    ? "border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500 dark:bg-blue-500/15 dark:text-blue-300"
-                    : "border-stone-200 text-zinc-600 hover:border-stone-300 dark:border-zinc-700 dark:text-zinc-400"
+                    ? "border-[#174e3f] bg-[#e6f0eb] text-[#174e3f]"
+                    : "border-[#d0ddd6] text-[#4a5b54] hover:border-[#b5c9be]"
                 }`}
               >
                 {PROVIDER_LABELS[p]}
@@ -94,7 +94,7 @@ export default function SettingsPage() {
             href={PROVIDER_CONSOLE_URLS[provider]}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-blue-700 underline decoration-blue-200 underline-offset-2 hover:decoration-blue-400 dark:text-blue-400 dark:decoration-blue-800"
+            className="text-xs text-[#174e3f] underline decoration-[#b5c9be] underline-offset-2 hover:decoration-[#174e3f]"
           >
             Get an API key from {PROVIDER_LABELS[provider]} →
           </a>

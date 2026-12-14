@@ -26,7 +26,7 @@ export function Stepper<T extends string>({
 }) {
   return (
     <nav aria-label={label}>
-      <ol className="grid grid-cols-2 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:grid-cols-4 sm:divide-x sm:divide-slate-100">
+      <ol className="grid grid-cols-2 overflow-hidden rounded-2xl border border-[#d6e3dc] bg-white shadow-[0_1px_3px_rgba(20,58,47,0.04)] sm:grid-cols-4 sm:divide-x sm:divide-[#eaece8]">
         {steps.map((step, i) => {
           const active = step.id === current;
           const locked = step.status === "locked";
@@ -40,20 +40,20 @@ export function Stepper<T extends string>({
                 onClick={() => onSelect(step.id)}
                 className={`relative flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors disabled:cursor-not-allowed ${
                   active
-                    ? "bg-blue-50/60"
-                    : "hover:bg-slate-50/70 disabled:opacity-45 disabled:hover:bg-transparent"
+                    ? "bg-[#e6f0eb]/60"
+                    : "hover:bg-[#f4f7f5] disabled:opacity-45 disabled:hover:bg-transparent"
                 }`}
               >
                 {active && (
-                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-blue-600" />
+                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-[#174e3f]" />
                 )}
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-medium ${
                     active
-                      ? "bg-blue-600 text-white"
+                      ? "bg-[#174e3f] text-white"
                       : step.status === "done"
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-slate-100 text-slate-500"
+                        ? "bg-[#e6f0eb] text-[#174e3f]"
+                        : "bg-[#f3f3ef] text-[#5f7069]"
                   }`}
                 >
                   {step.status === "done" && !active ? (
@@ -65,12 +65,12 @@ export function Stepper<T extends string>({
                   )}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium text-slate-900">
+                  <span className="block text-sm font-medium text-[#14221d]">
                     <span className="sr-only">Step {i + 1}: </span>
                     {step.label}
                     {step.status === "done" && <span className="sr-only"> (done)</span>}
                   </span>
-                  {step.hint && <span className="block truncate text-xs text-slate-500">{step.hint}</span>}
+                  {step.hint && <span className="block truncate text-xs text-[#5f7069]">{step.hint}</span>}
                 </span>
               </button>
             </li>

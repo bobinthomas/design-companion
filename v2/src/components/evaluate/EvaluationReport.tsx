@@ -204,7 +204,7 @@ export function CompareTable({ run }: { run: EvaluationRun }) {
                   <td key={i} className={`p-3 text-right tabular-nums ${row.key === "issues" ? "" : scoreTone(score)}`}>
                     {score}
                     {spread && score === best && run.evaluations.length > 1 && (
-                      <span className="ml-1 text-xs text-blue-700 dark:text-blue-400" aria-label="best">
+                      <span className="ml-1 text-xs text-[#174e3f]" aria-label="best">
                         ★
                       </span>
                     )}
@@ -251,7 +251,7 @@ export function CompareSummary({ run }: { run: EvaluationRun }) {
   return (
     <div className={`${card} flex flex-col gap-5`}>
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-500/15 dark:text-blue-300">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e6f0eb] text-[#174e3f]">
           <Trophy aria-hidden className="h-4.5 w-4.5" />
         </span>
         <div>

@@ -103,7 +103,7 @@ function DirectionCard({
             )
           )}
         </div>
-        {variant.strategy !== variant.title && <p className="text-xs font-medium text-blue-700 dark:text-blue-400">{variant.strategy}</p>}
+        {variant.strategy !== variant.title && <p className="text-xs font-medium text-[#174e3f]">{variant.strategy}</p>}
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{variant.summary}</p>
       </header>
 
@@ -185,7 +185,7 @@ function DirectionCard({
             {variant.rulesApplied.length > 0 && (
               <div>
                 <p className={sectionTitle}>Rules</p>
-                <p className="mt-1 font-mono text-xs text-blue-700 dark:text-blue-400">
+                <p className="mt-1 font-mono text-xs text-[#174e3f]">
                   {variant.rulesApplied.map((r) => names.ruleCode.get(r) ?? r).join(" · ")}
                 </p>
               </div>

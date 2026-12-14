@@ -121,12 +121,12 @@ export function SolutionPanel({
               <span className="flex items-center justify-between gap-2">
                 <span className={p.role === "primary" ? "font-semibold text-zinc-900 dark:text-zinc-50" : "text-zinc-700 dark:text-zinc-300"}>
                   {p.name}
-                  {p.role === "primary" && <span className="ml-1.5 text-xs font-normal text-blue-700 dark:text-blue-400">primary</span>}
+                  {p.role === "primary" && <span className="ml-1.5 text-xs font-medium text-[#174e3f]">primary</span>}
                 </span>
-                <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.round(p.score * 100)}%</span>
+                <span className="text-xs tabular-nums text-[#5f7069]">{Math.round(p.score * 100)}%</span>
               </span>
-              <span className="h-1 overflow-hidden rounded-full bg-stone-100 dark:bg-zinc-800" aria-hidden>
-                <span className="block h-full rounded-full bg-blue-600 dark:bg-blue-500" style={{ width: `${Math.round(p.score * 100)}%` }} />
+              <span className="h-1.5 overflow-hidden rounded-full bg-[#eaece8]" aria-hidden>
+                <span className="block h-full rounded-full bg-[#174e3f]" style={{ width: `${Math.round(p.score * 100)}%` }} />
               </span>
             </li>
           ))}

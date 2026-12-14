@@ -118,7 +118,7 @@ export function CloudflareSettings() {
           href="https://dash.cloudflare.com/profile/api-tokens"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-blue-700 underline decoration-blue-200 underline-offset-2 hover:decoration-blue-400 dark:text-blue-400 dark:decoration-blue-800"
+          className="text-xs text-[#174e3f] underline decoration-[#b5c9be] underline-offset-2 hover:decoration-[#174e3f]"
         >
           Create a Cloudflare API token →
         </a>
