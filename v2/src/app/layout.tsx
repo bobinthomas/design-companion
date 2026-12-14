@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { AppHeader } from "@/components/AppHeader";
+import { AppShell } from "@/components/AppHeader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,9 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-stone-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-        <AppHeader />
-        <div className="flex flex-1 flex-col">{children}</div>
+      <body className="flex min-h-full flex-col bg-[#f6f8fb] text-slate-900">
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );
