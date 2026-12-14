@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
+/* Light-first app: prevent OS prefers-color-scheme: dark from triggering dark: utilities. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light;
   --background: #f6f8fb;
   --foreground: #0f172a;
 }

@@ -28,7 +28,7 @@ interface Props {
 
 function Chip({ children }: { children: ReactNode }) {
   return (
-    <li className="rounded-md border border-stone-200/90 bg-stone-50 px-2.5 py-1 text-xs text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
+    <li className="rounded-md border border-slate-200/90 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
       {children}
     </li>
   );
